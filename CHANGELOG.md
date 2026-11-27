@@ -17,6 +17,40 @@
   - 公开常量 `FIXED_SAMPLING_MODELS` / `SAMPLING_PARAMS`，多语言规范新增 `conformance/sampling.json`
   - 🔴 值一律 `f64`：`0.95_f32` 写进 JSON 会变成 `0.949999988079071`，服务端照样拒收
 
+### 变更（预置数据，2026-11-27 逐家对照官方模型页 / 下线公告核对）
+**以下默认模型已被服务商下线，新建档一选就报错，本版换掉**（存量配置里存的 model 不受影响，需要用户自己改）：
+
+| 预置 | 旧默认（下线日期） | 新默认 |
+|---|---|---|
+| `volcengine_ark` | `doubao-seed-1-6-251015`（09-21） | `doubao-seed-2-0-lite-260428`（长期支持版） |
+| `qianfan` | `ernie-4.5-turbo-128k`（10-29） | `deepseek-v4.1-flash`（官方指定替代） |
+| `mimo` | `mimo-v2-flash`（06-30） | `mimo-v2.6-flash` |
+| `groq` | `llama-3.3-70b-versatile`（08-16，免费 / 开发者档） | `openai/gpt-oss-120b`（官方指定替代） |
+| `together` | `meta-llama/Llama-3.3-70B-Instruct-Turbo`（10-22） | `zai-org/GLM-5.3-Flash` |
+| `seedream_image` | `doubao-seedream-4-0-250828`（11-24） | `doubao-seedream-5-0-flash-260915` |
+| `seedance` | `doubao-seedance-1-0-pro-250528`（11-24） | `doubao-seedance-2-0-mini-260615`（官方替代） |
+| `openai_image` | `gpt-image-1`（10-23） | `gpt-image-2.6-flare` |
+| `siliconflow_video` | `Wan-AI/Wan2.2-I2V-A14B`（11-10） | `MiniMaxAI/MiniMax-H3`（⚠️ 参数已变，见下） |
+
+**过时换代**（旧模型已不在官方价格 / 模型页）：`siliconflow` → `deepseek-ai/DeepSeek-V4.1-Flash`；`tencent_tokenhub` → `hy3`；
+`minimax` → `MiniMax-M3.1-Flash`，且 **`base_url` 改为官方文档现行的 `https://api.minimax.cn/v1`**（旧 `api.minimax.chat` 仍留在 `match_hosts`，存量配置照样认得出）；
+`stepfun` → `step-3.5-flash`。
+
+**新增候选**：Claude `claude-fable-5-2` / `claude-haiku-5-5`（替掉 legacy 的 `claude-haiku-4-5`）；OpenAI / Codex `gpt-6.2-sol` / `gpt-6.2-astra` / `gpt-6.1-sol` / `gpt-6.1-terra`；
+Kimi `kimi-k3.1-pro`；通义 `qwen3.8-flash` / `qwen3.7-plus` / `qwen4-max`；Gemini `gemini-4-hydrogen`；xAI `grok-4.3`；OpenRouter 同步补齐；
+硅基生图 `Tongyi-MAI/Z-Image-Turbo` / `Qwen/Qwen-Image`；海螺 `MiniMax-Hailuo-2.3` / `2.3-Fast`；Vidu fast 两款；万相 `wan2.5-t2i-preview`；OpenAI 配音 `gpt-4o-mini-tts`。
+
+**删除已下线的候选**：`kimi-k2-0711-preview`、`qwen3-max` / `qwen-turbo`（10-10）、硅基 FLUX.1 两款与 `fish-speech-1.5`、`dall-e-3` 等。
+
+**刻意没换的默认**：OpenAI 官方仍是 `gpt-5.6-terra` —— `gpt-6.1-terra` 更便宜，但官方写明它调工具必须走 Responses API，
+走 Chat Completions 带 tools 的下游换过去会坏；Kimi 仍是 `kimi-k3`（k3.1-pro 更便宜只见于第三方报价）；海螺仍是 `Hailuo-02`（2.3 系列支持首尾帧与否没核实）。
+
+### 待验证
+- ⚠️ `siliconflow_video`：MiniMax-H3 的参数改成 `duration` / `resolution` / `ratio` / `images[]`（带 role），`image_size` 被忽略，
+  旧的 `image` 字段还收不收没核实。`SiliconFlowVideoProvider` 的请求体本版未改，需真实密钥验证
+- ⚠️ `openai_tts`：`tts-1` / `tts-1-hd` / `gpt-4o-mini-tts` 全部于 2027-01-06 停服，官方替代只走 Realtime API，停服前要决定这一档的去留
+- 模型清洗补特征词 `minimax-h3`（视频），「获取模型」里它不再混进对话下拉；对话的 `MiniMax-M3` 不受影响
+
 ### 说明
 - 不调用新接口的下游行为完全不变，`cargo update -p ai-profile` 即可。发 temperature 的下游应接入两道防线，
   否则用户选 Kimi K 系模型时对话一律 400

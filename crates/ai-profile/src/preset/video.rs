@@ -22,14 +22,17 @@ pub(super) const VIDEO_PRESETS: &[ProviderPreset] = &[
         label: "即梦 Seedance（火山方舟）",
         hint_key: Some("providerTemplate.seedance.hint"),
         // 视频是 Seedance（doubao-seedance-*），生图才是 Seedream —— 最常见的填错
-        hint: Some("图生视频，支持首尾帧；模型是 Seedance 不是 Seedream，ID 须与控制台「开通」一致。2.0 需先开通，1.0-pro 最稳"),
+        hint: Some("图生视频，支持首尾帧；模型是 Seedance 不是 Seedream，ID 须与控制台「开通」一致"),
         base_url: Some("https://ark.cn-beijing.volces.com/api/v3"),
-        model: "doubao-seedance-1-0-pro-250528",
+        // 1-0-pro-250528 / 1-0-pro-fast-251015 于 2026-11-24 停服、不自动迁移，官方替代是 2-0-mini（¥23/百万 token，最高 720p）。
+        // 2.x 时长 4–15 秒（2.5 可到 30 秒），本 crate 默认 5 秒在范围内（方舟下线公告与 Seedance 2.0 文档，2026-11-27 核对）
+        model: "doubao-seedance-2-0-mini-260615",
         models: &[
-            ModelOption::plain("doubao-seedance-1-0-pro-250528"),
-            ModelOption::plain("doubao-seedance-1-0-pro-fast-251015"),
-            ModelOption::plain("doubao-seedance-2-0-260128"),
+            ModelOption::plain("doubao-seedance-2-0-mini-260615"),
             ModelOption::plain("doubao-seedance-2-0-fast-260128"),
+            ModelOption::plain("doubao-seedance-2-0-260128"),
+            ModelOption::plain("doubao-seedance-2-5-flash-261115"),
+            ModelOption::plain("doubao-seedance-2-5-260628"),
         ],
         protocol: Protocol::OpenAiCompatible,
         match_hosts: &["ark.cn-beijing.volces.com"],
@@ -42,7 +45,7 @@ pub(super) const VIDEO_PRESETS: &[ProviderPreset] = &[
     },
     ProviderPreset {
         key: "minimax_video",
-        // 🔴 不与对话档 `minimax` 共用 vendor_id：那一档的 host 是 api.minimax.chat，
+        // 🔴 不与对话档 `minimax` 共用 vendor_id：那一档的 host 是 api.minimax.cn（旧 api.minimax.chat），
         //    视频用的是 api.minimaxi.com，两个 host 不能并成一张服务商卡
         vendor_id: "minimaxi",
         kind: Kind::Video,
@@ -53,9 +56,13 @@ pub(super) const VIDEO_PRESETS: &[ProviderPreset] = &[
         hint_key: Some("providerTemplate.minimaxVideo.hint"),
         hint: Some("I2V-01-live 偏动漫 / 插画风；Hailuo-02 新一代高质量，支持首尾帧"),
         base_url: Some("https://api.minimaxi.com/v1"),
+        // 2026-11-27：Hailuo-2.3 / 2.3-Fast 同一个 /v1/video_generation 接口，进候选；默认仍是 02 ——
+        // 02 支持首尾帧（last_frame_image），2.3 系列支持与否没核实。H3 系列走 /v2，另一套协议，不收
         model: "MiniMax-Hailuo-02",
         models: &[
             ModelOption::plain("MiniMax-Hailuo-02"),
+            ModelOption::plain("MiniMax-Hailuo-2.3"),
+            ModelOption::plain("MiniMax-Hailuo-2.3-Fast"),
             ModelOption::plain("I2V-01-Director"),
             ModelOption::plain("I2V-01-live"),
             ModelOption::plain("I2V-01"),
@@ -86,6 +93,9 @@ pub(super) const VIDEO_PRESETS: &[ProviderPreset] = &[
             ModelOption::plain("vidu/viduq3-turbo_img2video"),
             ModelOption::plain("vidu/viduq2-pro_img2video"),
             ModelOption::plain("vidu/viduq2-turbo_img2video"),
+            // fast 两款同一个接口（百炼 Vidu API 参考，2026-11-27 核对）
+            ModelOption::plain("vidu/viduq3-pro-fast_img2video"),
+            ModelOption::plain("vidu/viduq2-pro-fast_img2video"),
         ],
         protocol: Protocol::OpenAiCompatible,
         match_hosts: &["dashscope.aliyuncs.com"],
@@ -103,15 +113,16 @@ pub(super) const VIDEO_PRESETS: &[ProviderPreset] = &[
         group_key: GROUP_CHINA.0,
         group_label: GROUP_CHINA.1,
         label_key: "providerTemplate.siliconflowVideo.label",
-        label: "硅基流动 视频 Wan",
+        label: "硅基流动 视频",
         hint_key: Some("providerTemplate.siliconflowVideo.hint"),
         hint: Some("与对话 / 生图 / 配音同一个密钥"),
         base_url: Some("https://api.siliconflow.cn/v1"),
-        model: "Wan-AI/Wan2.2-I2V-A14B",
-        models: &[
-            ModelOption::plain("Wan-AI/Wan2.2-I2V-A14B"),
-            ModelOption::plain("Wan-AI/Wan2.1-I2V-14B-720P"),
-        ],
+        // Wan2.2-I2V-A14B 于 2026-11-10 下线（无过渡期）、Wan2.1-I2V 于 2025-09-04 下线，在架只剩 MiniMax-H3（¥0.5/秒）。
+        // ⚠️ H3 的参数改成 duration / resolution / ratio / images[]（带 role），image_size 被忽略；
+        //    旧的 image 字段还收不收没核实 —— SiliconFlowVideoProvider 的请求体待真实密钥验证后再改
+        //    （硅基更新日志，2026-11-27 核对）
+        model: "MiniMaxAI/MiniMax-H3",
+        models: &[ModelOption::plain("MiniMaxAI/MiniMax-H3")],
         protocol: Protocol::OpenAiCompatible,
         match_hosts: &["api.siliconflow.cn"],
         extra_fields: NO_EXTRA,

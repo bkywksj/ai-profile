@@ -28,12 +28,17 @@ pub(super) const IMAGE_PRESETS: &[ProviderPreset] = &[
         hint_key: Some("providerTemplate.seedreamImage.hint"),
         // 两家下游的实测经验并存：StoryLoom 用 4.0 多图融合；onestop 遇到过 4.0 报
         // 「does not support this api」，换 t2i 模型解决 —— 与账号开通的模型有关
-        hint: Some("中文 / 人像质量最好；模型 ID 须与控制台「开通」后给的完全一致（带日期后缀）。报「does not support this api」就换 *-t2i-* 模型"),
+        hint: Some("中文 / 人像质量最好；模型 ID 须与控制台「开通」后给的完全一致（带日期后缀）。报「does not support this api」多半是账号没开通该模型"),
         base_url: Some("https://ark.cn-beijing.volces.com/api/v3"),
-        model: "doubao-seedream-4-0-250828",
+        // 2026-11-27 按方舟下线公告换代：4-0-250828 于 11-24 停服、3-0-t2i-250415 于 05-11 停服，均不自动迁移。
+        // 默认取 5.0 Flash（¥0.12/张，比 4.0 新且便宜）；5.x 不支持组图、只出 1K/1.5K/2K，
+        // 要多参考图融合 / 4K 的选续期版 4-0-260415（同一个 /images/generations 接口）
+        model: "doubao-seedream-5-0-flash-260915",
         models: &[
-            ModelOption::plain("doubao-seedream-4-0-250828"),
-            ModelOption::plain("doubao-seedream-3-0-t2i-250415"),
+            ModelOption::plain("doubao-seedream-5-0-flash-260915"),
+            ModelOption::plain("doubao-seedream-5-5-261028"),
+            ModelOption::plain("doubao-seedream-5-0-pro-260628"),
+            ModelOption::plain("doubao-seedream-4-0-260415"),
         ],
         protocol: Protocol::OpenAiCompatible,
         match_hosts: &["ark.cn-beijing.volces.com"],
@@ -62,6 +67,8 @@ pub(super) const IMAGE_PRESETS: &[ProviderPreset] = &[
             ModelOption::plain("wan2.2-t2i-plus"),
             ModelOption::plain("wanx2.1-t2i-turbo"),
             ModelOption::plain("wanx2.1-t2i-plus"),
+            // 同一个 text2image 异步接口（百炼 API 参考，2026-11-27 核对）；wan2.6 / 2.7 是另一套接口，不收
+            ModelOption::plain("wan2.5-t2i-preview"),
         ],
         protocol: Protocol::OpenAiCompatible,
         match_hosts: &["dashscope.aliyuncs.com"],
@@ -81,13 +88,15 @@ pub(super) const IMAGE_PRESETS: &[ProviderPreset] = &[
         label_key: "providerTemplate.siliconflowImage.label",
         label: "硅基流动 生图",
         hint_key: Some("providerTemplate.siliconflowImage.hint"),
-        hint: Some("Kolors 国风 / 人像，FLUX 质感；结果图链接 1 小时失效，调用方应立即下载"),
+        hint: Some("Kolors 国风 / 人像（免费）；结果图链接 1 小时失效，调用方应立即下载"),
         base_url: Some("https://api.siliconflow.cn/v1"),
         model: "Kwai-Kolors/Kolors",
+        // FLUX.1-dev / schnell 已于 2025-03-06 下线；换成在架的 Z-Image-Turbo（¥0.10）与 Qwen-Image（¥0.30）
+        // （硅基更新日志与价格页，2026-11-27 核对）
         models: &[
             ModelOption::plain("Kwai-Kolors/Kolors"),
-            ModelOption::plain("black-forest-labs/FLUX.1-dev"),
-            ModelOption::plain("black-forest-labs/FLUX.1-schnell"),
+            ModelOption::plain("Tongyi-MAI/Z-Image-Turbo"),
+            ModelOption::plain("Qwen/Qwen-Image"),
         ],
         protocol: Protocol::OpenAiCompatible,
         match_hosts: &["api.siliconflow.cn"],
@@ -110,8 +119,13 @@ pub(super) const IMAGE_PRESETS: &[ProviderPreset] = &[
         hint_key: Some("providerTemplate.openaiImage.hint"),
         hint: Some("国内访问需要代理"),
         base_url: Some("https://api.openai.com/v1"),
-        model: "gpt-image-1",
-        models: &[ModelOption::plain("gpt-image-1"), ModelOption::plain("dall-e-3")],
+        // dall-e-3 于 2026-05-12、gpt-image-1 于 2026-10-23 停服；gpt-image-1.5 / 1-mini / 2 也已进弃用名单，
+        // 不收。2.6 两款同一个 /images/generations 接口、同价，Flare 是小而快的那款（OpenAI 弃用页，2026-11-27 核对）
+        model: "gpt-image-2.6-flare",
+        models: &[
+            ModelOption::plain("gpt-image-2.6-flare"),
+            ModelOption::plain("gpt-image-2.6-sunburst"),
+        ],
         protocol: Protocol::OpenAiCompatible,
         match_hosts: &["api.openai.com"],
         extra_fields: NO_EXTRA,

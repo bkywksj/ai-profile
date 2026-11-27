@@ -53,6 +53,9 @@ pub const NON_CHAT_MARKERS: &[&str] = &[
     "img2video", // vidu/viduq3-pro_img2video
     "cogvideo",  // 智谱视频：cogvideox-3
     "hailuo",    // MiniMax 视频：MiniMax-Hailuo-02
+    // MiniMax H3 视频系列：硅基 MiniMaxAI/MiniMax-H3、海螺 v2 的 MiniMax-H3-Lite 等。
+    // 不用 "minimax-h" 这种更短的词：对话模型是 MiniMax-M3，前缀相同只差一个字母，写全才不误伤
+    "minimax-h3",
     // 语音合成：fishaudio/fish-speech-1.5、MiniMax speech-02-hd。
     // 不会误伤对话模型 —— 语音对话模型叫 audio / realtime，不叫 speech
     "speech",
@@ -233,6 +236,8 @@ mod tests {
             "gpt-4o-realtime-preview",
             "Qwen/Qwen2.5-VL-72B-Instruct",
             "glm-4.5v",
+            "MiniMax-M3", // M3 ≠ H3（视频）
+            "MiniMax-M3.1-Flash",
         ] {
             assert!(is_chat_model_id(id), "{id} 是对话模型，不能被滤掉");
         }

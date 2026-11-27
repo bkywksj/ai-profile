@@ -63,13 +63,11 @@ pub(super) const TTS_PRESETS: &[ProviderPreset] = &[
         label_key: "providerTemplate.siliconflowTts.label",
         label: "硅基流动 配音 CosyVoice",
         hint_key: Some("providerTemplate.siliconflowTts.hint"),
-        hint: Some("CosyVoice2 系统音色，支持情绪指令；fish-speech 可克隆"),
+        hint: Some("CosyVoice2 系统音色，支持情绪指令"),
         base_url: Some("https://api.siliconflow.cn/v1"),
         model: "FunAudioLLM/CosyVoice2-0.5B",
-        models: &[
-            ModelOption::plain("FunAudioLLM/CosyVoice2-0.5B"),
-            ModelOption::plain("fishaudio/fish-speech-1.5"),
-        ],
+        // fish-speech-1.5 已于 2025-03-06 下线（硅基更新日志，2026-11-27 核对）
+        models: &[ModelOption::plain("FunAudioLLM/CosyVoice2-0.5B")],
         protocol: Protocol::OpenAiCompatible,
         match_hosts: &["api.siliconflow.cn"],
         extra_fields: NO_EXTRA,
@@ -90,8 +88,14 @@ pub(super) const TTS_PRESETS: &[ProviderPreset] = &[
         hint_key: Some("providerTemplate.openaiTts.hint"),
         hint: Some("国内访问需要代理"),
         base_url: Some("https://api.openai.com/v1"),
+        // ⚠️ tts-1 / tts-1-hd / gpt-4o-mini-tts 全部于 2027-01-06 停服（2026-10-01 公告），官方替代只走
+        //    Realtime API（另一套协议），/audio/speech 上没有接班模型 —— 停服前要决定这一档的去留
         model: "tts-1",
-        models: &[ModelOption::plain("tts-1"), ModelOption::plain("tts-1-hd")],
+        models: &[
+            ModelOption::plain("tts-1"),
+            ModelOption::plain("tts-1-hd"),
+            ModelOption::plain("gpt-4o-mini-tts"),
+        ],
         protocol: Protocol::OpenAiCompatible,
         match_hosts: &["api.openai.com"],
         extra_fields: NO_EXTRA,

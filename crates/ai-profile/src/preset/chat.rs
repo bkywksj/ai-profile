@@ -37,14 +37,19 @@ const NO_EXTRA: &[ExtraField] = &[];
 ///
 /// Sonnet 5.5（2026-09-28 发布）接替 Sonnet 5，单价不变，同样不带静态限额（理由同上）。
 /// id 取自 Claude Code CLI 2.1.284 的机型目录（经 tauri-cc 核对）；`[1m]` 后缀只在中转站有区别，不进清单。
+///
+/// 2026-11-27 按官方模型总览页核对：加 Fable 5.2（2026-11-09 发布，$8/$40，不支持强制工具调用）与
+/// Haiku 5.5（1M 窗口，$0.10/$0.50 起）；Haiku 4.5 官方已标「legacy」（200K 窗口、旧版思考），换成 5.5。
+/// 静态限额照旧不填（理由同上）。
 const CLAUDE_MODELS: &[ModelOption] = &[
     ModelOption::plain("claude-opus-5-5"),
     ModelOption::plain("claude-opus-5"),
     ModelOption::plain("claude-sonnet-5-5"),
     ModelOption::plain("claude-sonnet-5"),
+    ModelOption::plain("claude-fable-5-2"),
     ModelOption::plain("claude-fable-5-1"),
     ModelOption::plain("claude-fable-5"),
-    ModelOption::plain("claude-haiku-4-5"),
+    ModelOption::plain("claude-haiku-5-5"),
     ModelOption::plain("claude-opus-4-8"),
 ];
 
@@ -119,8 +124,13 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
         base_url: None,
         // 默认仍是 5.6-terra：GPT-6 系列 2026-09-22 起对 Codex 账号分批放量，
         // 没轮到的账号（及其背后的中转）选了会被拒
+        // 2026-11-27：Codex 文档推荐清单已是 6.x（6.2 系列 11-17 发布、仍在放量），默认照旧不追新
         model: "gpt-5.6-terra",
         models: &[
+            ModelOption::plain("gpt-6.2-sol"),
+            ModelOption::plain("gpt-6.2-astra"),
+            ModelOption::plain("gpt-6.1-sol"),
+            ModelOption::plain("gpt-6.1-terra"),
             ModelOption::plain("gpt-6-sol"),
             ModelOption::plain("gpt-6-astra"),
             ModelOption::plain("gpt-6-luna"),
@@ -215,13 +225,15 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
         hint: Some("默认北京地域；新加坡站把 dashscope 换成 dashscope-intl"),
         base_url: Some("https://dashscope.aliyuncs.com/compatible-mode/v1"),
         model: "qwen-plus",
-        // qwen-plus / max / turbo 是**滚动别名**，阿里会把它们指到当代快照，
-        // 不会因为出新版而失效；qwen3-max 是需要显式点名的当代旗舰。
+        // qwen-plus / max 是滚动别名，现被官方标为「不再首推」但仍可用，默认暂不换。
+        // ⚠️ 滚动别名也会下线：qwen-turbo 与 qwen3-max 已于 2026-10-10 下线（百炼下线公告，2026-11-27 核对），
+        // 替代是 qwen3.8-flash / qwen3.7-plus / qwen4-max（百炼文本模型页）。
         models: &[
-            ModelOption::plain("qwen3-max"),
             ModelOption::plain("qwen-plus"),
+            ModelOption::plain("qwen3.8-flash"),
+            ModelOption::plain("qwen3.7-plus"),
+            ModelOption::plain("qwen4-max"),
             ModelOption::plain("qwen-max"),
-            ModelOption::plain("qwen-turbo"),
         ],
         protocol: Protocol::OpenAiCompatible,
         match_hosts: &["dashscope.aliyuncs.com"],
@@ -247,10 +259,13 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
         base_url: Some("https://api.moonshot.cn/v1"),
         // legacy 的 moonshot-v1-8k/32k/128k 按上下文长度分档，已被 K 系的统一上下文
         // 取代，从建议清单里去掉 —— 真要用老模型，让用户点「获取」拉端点全量清单即可。
+        // kimi-k2-0711-preview / kimi-k2-turbo-preview / moonshot-v1-* 官方模型页已标下线，
+        // 请求返回 404（2026-11-27 真实密钥实测）。kimi-k3.1-pro 已用真实密钥调通。
+        // K 系的采样参数被锁死（temperature 只能是 1），见 crate::sampling。
         model: "kimi-k3",
         models: &[
             ModelOption::plain("kimi-k3"),
-            ModelOption::plain("kimi-k2-0711-preview"),
+            ModelOption::plain("kimi-k3.1-pro"),
         ],
         protocol: Protocol::OpenAiCompatible,
         match_hosts: &["api.moonshot.cn", "api.moonshot.ai"],
@@ -274,10 +289,12 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
         base_url: Some("https://api.siliconflow.cn/v1"),
         // ⚠️ 聚合平台的在架清单变动最快（上下架都不发公告），这里刻意只留两条保守兜底，
         //    不追新：写死一个已下架的 id 比写一个旧的更糟。这一档正是「获取」按钮的主场。
-        model: "deepseek-ai/DeepSeek-V3",
+        //    2026-11-27 换代：原来的 DeepSeek-V3 / Qwen2.5-72B 过于陈旧，换成 API 参考页与更新日志里在架的两条
+        //    （DeepSeek-V4.1-Flash 10-21 升到 1017 版、id 不变）。
+        model: "deepseek-ai/DeepSeek-V4.1-Flash",
         models: &[
-            ModelOption::plain("deepseek-ai/DeepSeek-V3"),
-            ModelOption::plain("Qwen/Qwen2.5-72B-Instruct"),
+            ModelOption::plain("deepseek-ai/DeepSeek-V4.1-Flash"),
+            ModelOption::plain("deepseek-ai/DeepSeek-V4-Pro"),
         ],
         protocol: Protocol::OpenAiCompatible,
         match_hosts: &["api.siliconflow.cn"],
@@ -306,10 +323,14 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
         base_url: Some("https://ark.cn-beijing.volces.com/api/v3"),
         // ⚠️ 豆包的 id 形如 doubao-seed-2-1-pro-260628，日期后缀是模型版本的一部分，
         //    不是可省略的装饰。写死的这两条迟早过期，「获取」按钮才是主路径。
-        model: "doubao-seed-1-6-251015",
+        //    doubao-seed-1-6-251015 已于 2026-09-21 下线，官方迁移目标是 2-0-lite-260428（长期支持版）；
+        //    默认取它而不是 2-1-pro（够用档）。以上据方舟下线公告与模型列表，2026-11-27 核对。
+        model: "doubao-seed-2-0-lite-260428",
         models: &[
+            ModelOption::plain("doubao-seed-2-0-lite-260428"),
+            ModelOption::plain("doubao-seed-2-1-lite-260915"),
+            ModelOption::plain("doubao-seed-2-1-pro-260915"),
             ModelOption::plain("doubao-seed-2-1-pro-260628"),
-            ModelOption::plain("doubao-seed-1-6-251015"),
         ],
         protocol: Protocol::OpenAiCompatible,
         match_hosts: &["ark.cn-beijing.volces.com"],
@@ -339,14 +360,19 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
         // TokenHub 是**聚合平台**而不是纯混元入口：同一个密钥下既有腾讯自家的 hy3，
         // 也代理 deepseek / glm / kimi / minimax。注意同一个模型在不同平台 id 不同 ——
         // DeepSeek 自家叫 deepseek-flash，这里叫 deepseek-v4-flash，所以不能跨预置共用常量。
-        model: "hy3-preview",
+        //
+        // 2026-11-27 按 TokenHub 价格页换代：hy3-preview 已不在价格页（Token Plan 调用自 07-24 起转到 hy3）；
+        // kimi-k2.6 Kimi 官方宣布年底下线；glm-5.1、minimax-m2.7 已被同家新款取代、不在价格页。
+        model: "hy3",
         models: &[
-            ModelOption::plain("hy3-preview"),
-            ModelOption::plain("deepseek-v4-flash"),
+            ModelOption::plain("hy3"),
+            ModelOption::plain("hy4-flash"),
+            ModelOption::plain("deepseek-v4.1-flash"),
             ModelOption::plain("deepseek-v4-pro"),
-            ModelOption::plain("glm-5.1"),
-            ModelOption::plain("kimi-k2.6"),
-            ModelOption::plain("minimax-m2.7"),
+            ModelOption::plain("glm-5.3-flash"),
+            ModelOption::plain("kimi-k3.1-pro"),
+            ModelOption::plain("minimax-m3.1-flash"),
+            ModelOption::plain("mimo-v2.6-flash"),
         ],
         protocol: Protocol::OpenAiCompatible,
         match_hosts: &["tokenhub.tencentmaas.com"],
@@ -367,14 +393,17 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
         label: "MiniMax（稀宇科技）",
         hint_key: Some("providerTemplate.minimax.hint"),
         hint: Some("国内站地址；海外账号的密钥在这里用不了"),
-        base_url: Some("https://api.minimax.chat/v1"),
-        model: "MiniMax-M1",
+        // 官方文档（platform.minimax.cn，2026-11-27 核对）的 OpenAI 兼容地址已是 api.minimax.cn；
+        // 旧的 api.minimax.chat 留在 match_hosts 里，存量配置仍能认出是这一家
+        base_url: Some("https://api.minimax.cn/v1"),
+        // 官方价格页只剩 M3.1-Flash（¥1/¥4）与 M3（¥2.1/¥8.4），M1 / abab 系列已不在列
+        model: "MiniMax-M3.1-Flash",
         models: &[
-            ModelOption::plain("MiniMax-M1"),
-            ModelOption::plain("abab6.5s-chat"),
+            ModelOption::with_context("MiniMax-M3.1-Flash", 1_000_000),
+            ModelOption::with_context("MiniMax-M3", 1_000_000),
         ],
         protocol: Protocol::OpenAiCompatible,
-        match_hosts: &["api.minimax.chat"],
+        match_hosts: &["api.minimax.cn", "api.minimax.chat"],
         extra_fields: NO_EXTRA,
         default_extra: &[],
         apply_url: None,
@@ -393,8 +422,14 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
         hint_key: Some("providerTemplate.qianfan.hint"),
         hint: Some("文心系列；用千帆 v2 接口的 API Key，不是旧版 AK / SK"),
         base_url: Some("https://qianfan.baidubce.com/v2"),
-        model: "ernie-4.5-turbo-128k",
-        models: &[ModelOption::plain("ernie-4.5-turbo-128k")],
+        // ernie-4.5-turbo-128k 已于 2026-10-29 下线，官方指定替代 DeepSeek-V4.1-Flash
+        // （千帆下线记录与模型列表，2026-11-27 核对）
+        model: "deepseek-v4.1-flash",
+        models: &[
+            ModelOption::plain("deepseek-v4.1-flash"),
+            ModelOption::plain("ernie-5.1"),
+            ModelOption::plain("deepseek-v4-pro"),
+        ],
         protocol: Protocol::OpenAiCompatible,
         match_hosts: &["qianfan.baidubce.com"],
         extra_fields: NO_EXTRA,
@@ -413,12 +448,13 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
         label_key: "providerTemplate.stepfun.label",
         label: "阶跃星辰",
         hint_key: Some("providerTemplate.stepfun.hint"),
-        hint: Some("Step 系列；flash 档便宜快，长文本选 16k 档"),
+        hint: Some("Step 系列；flash 档便宜快"),
         base_url: Some("https://api.stepfun.com/v1"),
-        model: "step-1-flash",
+        // step-1-flash / step-2-16k 已不在官方价格页，换成在列的 3.5 / 3.7 Flash（2026-11-27 核对）
+        model: "step-3.5-flash",
         models: &[
-            ModelOption::plain("step-1-flash"),
-            ModelOption::plain("step-2-16k"),
+            ModelOption::plain("step-3.5-flash"),
+            ModelOption::with_context("step-3.7-flash", 256_000),
         ],
         protocol: Protocol::OpenAiCompatible,
         match_hosts: &["api.stepfun.com"],
@@ -465,10 +501,12 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
         hint_key: Some("providerTemplate.mimo.hint"),
         hint: Some("小米自研；flash 档便宜快"),
         base_url: Some("https://api.xiaomimimo.com/v1"),
-        model: "mimo-v2-flash",
+        // mimo-v2-flash / v2-pro 已于 2026-06-30 下线，v2.5 系列 10-21 下线，下线后旧名直接报错；
+        // 现行 v2.6 系列 1M 窗口 / 128K 输出，id 必须小写（官方下线页与模型列表，2026-11-27 核对）
+        model: "mimo-v2.6-flash",
         models: &[
-            ModelOption::plain("mimo-v2-flash"),
-            ModelOption::plain("mimo-v2-pro"),
+            ModelOption::with_limits("mimo-v2.6-flash", 1_000_000, 128_000),
+            ModelOption::with_limits("mimo-v2.6-pro", 1_000_000, 128_000),
         ],
         protocol: Protocol::OpenAiCompatible,
         match_hosts: &["api.xiaomimimo.com"],
@@ -494,7 +532,14 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
         // 默认取 5.6-terra（日常主力）而非 gpt-6-astra（四倍价）
         model: "gpt-5.6-terra",
         // GPT-6 Sol / Luna 2026-09-22 发布：Sol $2/$10 编码主力，Luna $0.10/$0.50 轻量档
+        // 2026-11-27 加 6.1 Sol / Terra（$2/$10、$1/$5）与 6.2 Sol / Astra（11-17 发布）。
+        // 🔴 默认不换 6.1-terra：官方写明 6.1-terra、6.2 系列、6-astra 调工具必须走 Responses API，
+        //    下游多用 Chat Completions 带 tools，默认换过去会让工具调用直接失败；纯对话手选不受影响
         models: &[
+            ModelOption::plain("gpt-6.2-sol"),
+            ModelOption::plain("gpt-6.2-astra"),
+            ModelOption::plain("gpt-6.1-sol"),
+            ModelOption::plain("gpt-6.1-terra"),
             ModelOption::plain("gpt-6-astra"),
             ModelOption::plain("gpt-6-sol"),
             ModelOption::plain("gpt-6-luna"),
@@ -530,10 +575,17 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
             // sonnet-5.5 已在 OpenRouter 公开模型表里核对（2026-10-01）
             ModelOption::plain("anthropic/claude-sonnet-5.5"),
             ModelOption::plain("anthropic/claude-opus-5.5"),
+            // 以下 2026-11-27 按 OpenRouter 实时模型接口 /api/v1/models 核对
+            ModelOption::plain("anthropic/claude-fable-5.2"),
+            ModelOption::plain("anthropic/claude-haiku-5.5"),
+            ModelOption::plain("openai/gpt-6.2-sol"),
+            ModelOption::plain("openai/gpt-6.1-sol"),
+            ModelOption::plain("openai/gpt-6.1-terra"),
             ModelOption::plain("openai/gpt-6-astra"),
             ModelOption::plain("openai/gpt-6-sol"),
             ModelOption::plain("openai/gpt-6-luna"),
             ModelOption::plain("moonshotai/kimi-k3"),
+            ModelOption::plain("moonshotai/kimi-k3.1-pro"),
         ],
         protocol: Protocol::OpenAiCompatible,
         match_hosts: &["openrouter.ai"],
@@ -564,6 +616,9 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
             ModelOption::plain("gemini-3.8-flash"),
             ModelOption::plain("gemini-3.1-pro-preview"),
             ModelOption::plain("gemini-3.5-flash-lite"),
+            // Gemini 4 系列 2026-10~11 发布，hydrogen 是兼容层示例代码里用的那款（$1.50/$7.50，有免费档）。
+            // 刚发布、状态页没写 stable，先只进候选
+            ModelOption::plain("gemini-4-hydrogen"),
         ],
         protocol: Protocol::OpenAiCompatible,
         match_hosts: &["generativelanguage.googleapis.com"],
@@ -585,11 +640,12 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
         hint_key: Some("providerTemplate.groq.hint"),
         hint: Some("推理速度快；国内访问通常需要代理"),
         base_url: Some("https://api.groq.com/openai/v1"),
-        model: "llama-3.3-70b-versatile",
+        // llama-3.3-70b-versatile / llama-3.1-8b-instant 2026-08-16 对免费与开发者档下线，
+        // 官方指定替代分别是 gpt-oss-120b / gpt-oss-20b（console.groq.com/docs/deprecations，2026-11-27 核对）
+        model: "openai/gpt-oss-120b",
         models: &[
-            ModelOption::plain("llama-3.3-70b-versatile"),
-            ModelOption::plain("llama-3.1-8b-instant"),
-            ModelOption::plain("openai/gpt-oss-120b"),
+            ModelOption::with_limits("openai/gpt-oss-120b", 131_072, 65_536),
+            ModelOption::plain("openai/gpt-oss-20b"),
         ],
         protocol: Protocol::OpenAiCompatible,
         match_hosts: &["api.groq.com"],
@@ -620,6 +676,8 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
             ModelOption::plain("grok-4.7"),
             ModelOption::plain("grok-4.6"),
             ModelOption::plain("grok-4.5"),
+            // 便宜的够用档：1M 窗口，$1.25/$2.50（docs.x.ai，2026-11-27 核对）
+            ModelOption::plain("grok-4.3"),
         ],
         protocol: Protocol::OpenAiCompatible,
         match_hosts: &["api.x.ai"],
@@ -641,10 +699,10 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
         hint_key: Some("providerTemplate.together.hint"),
         hint: Some("开源模型托管；国内访问通常需要代理"),
         base_url: Some("https://api.together.xyz/v1"),
-        model: "meta-llama/Llama-3.3-70B-Instruct-Turbo",
-        models: &[ModelOption::plain(
-            "meta-llama/Llama-3.3-70B-Instruct-Turbo",
-        )],
+        // Llama-3.3-70B-Instruct-Turbo 2026-10-22 已从 serverless 移除，官方弃用页多次把
+        // GLM-5.3-Flash 列为替代（docs.together.ai/docs/deprecations，2026-11-27 核对）
+        model: "zai-org/GLM-5.3-Flash",
+        models: &[ModelOption::plain("zai-org/GLM-5.3-Flash")],
         protocol: Protocol::OpenAiCompatible,
         match_hosts: &["api.together.xyz"],
         extra_fields: NO_EXTRA,
