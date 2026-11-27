@@ -4,8 +4,8 @@
   "docsLocation": "sibling",
   "docsPath": "../ai-profile-docs",
   "themeColor": "#4f46e5",
-  "lastSyncCommit": "c5249bc",
-  "lastSyncTime": "2026-11-17T15:10:00Z",
+  "lastSyncCommit": "6d7d1c7",
+  "lastSyncTime": "2026-11-27T13:40:00Z",
   "coveredSections": [
     "guide",
     "api",
@@ -376,6 +376,33 @@
         "docs/downstream.md"
       ],
       "note": "0.1.8 已发布（tag v0.1.8 → 401be17）：AuthFailed 提示文字改为「鉴权失败（密钥无效、已过期，或账号 / 地区无权访问）」；sync-spec 新建 v0.1.8 存档；文档站提交 5d78e54 已推三个远程（Gitee 触发上线）"
+    },
+    {
+      "commit": "6d7d1c7",
+      "time": "2026-11-27T13:40:00Z",
+      "type": "incremental",
+      "affectedDocs": [
+        "api/sampling.md（新页）",
+        "reference/changelog.md",
+        "reference/providers.md",
+        "reference/spec.md",
+        "reference/versioning.md",
+        "public/spec/**（含 v0.1.9 存档）",
+        "public/ai/ai-profile-integration.md",
+        "context7.json",
+        "首页 / 产品矩阵 / 技术服务页 / llms-facts 的版本号与用例数"
+      ],
+      "sourceChanges": [
+        "crates/ai-profile/src/sampling.rs",
+        "crates/ai-profile/src/preset/*.rs",
+        "crates/ai-profile/src/model_filter.rs",
+        "xtask/src/spec.rs",
+        "Cargo.toml",
+        "spec/**",
+        "CHANGELOG.md",
+        "docs/downstream.md"
+      ],
+      "note": "0.1.9 已发布（tag v0.1.9 → 6d7d1c7）：新增 sampling 模块（Kimi K 系锁死 temperature）+ 逐家核对模型清单换掉 9 条已下线默认模型；sync-spec 新建 v0.1.9 存档；文档站提交 aa498cf 已推三个远程（Gitee 触发上线）"
     }
   ]
 }

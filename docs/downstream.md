@@ -10,13 +10,13 @@
 
 | 项目 | 仓库路径 | 引用方式 | 当前引用 | 最后同步 | 接入范围 | 本项目侧技能 |
 |---|---|---|---|---|---|---|
-| sigil | `E:/my/桌面软件tauri/sigil` | crates.io 版本（`src-tauri/Cargo.toml`） | `0.1.7` | 2026-10-08 | 预置 · 协议 · 端点 · 验证 · 限额 · 模型清洗 · 历史裁剪 · ai.profile 单条与打包 · **流式解码**（`stream`，本地 SSE 解析器已删）· **关思考**（`thinking_off_params`：网页翻译请求并入这些字段，服务商拒收时去掉重发一次、重发成功才按「地址 + 模型」记住；提交 `c279405`，本地未推送） | `ai-profile-integration` |
-| knowledge_base | `E:/my/桌面软件tauri/knowledge_base` | crates.io 版本（`src-tauri/Cargo.toml`，chat + client）；桌面与 Android 同一个 crate | `0.1.7` | 2026-10-08 | 预置（只用 OpenAI 兼容）· 端点 · 验证 · 限额 · 模型清洗 · ai.profile 单条与打包 · 超长识别（对话协议、RAG 预算、降档阶梯留在应用）；**流式解码**（共用 `read_sse_stream`，迁了写作助手 / RAG 对话 / 智能模式三个 SSE 站点，提交 `6d3ec0f` 起共 6 个，本地未推送）：断流 / 流内错误 / 非事件流都报错，**断流时错误卡片保留已显示的半截正文且不进下一轮上下文**（用户选定）；Ollama 原生 NDJSON 三处原样保留 | `ai-profile-integration` |
-| onestop | `E:/my/backend_tauri/onestop` | crates.io 版本（`src-tauri/Cargo.toml`，chat + client + image + video + tts）；只有桌面端碰模型服务 | `0.1.8` | 2026-11-17 | 对话预置 · 协议 · 端点 · 验证（保留非对话模型）· 限额 · ai.profile 单条与打包 · 超长识别 · **生图 / 视频 / 配音预置**（只取它调得通的协议：OpenAI images / 火山方舟视频 / OpenAI speech）；多模态调用仍是它自己的实现；**流式解码**三处全迁（主对话 `chat/mod.rs`、agent 的 OpenAI 与 Anthropic 两路工具循环，提交 `45b79fa` / `e088b91` / `39dfa61`，本地未推送）：断流时主对话保留「[未完成]」提示（产品取舍），工具循环断流不执行工具 | `ai-profile-integration` |
-| story_loom | `E:/my/桌面软件tauri/story_loom` | crates.io 版本（`src-tauri/Cargo.toml`，chat + client + image + video + tts） | `0.1.7` | 2026-10-08 | **四种能力全用**：预置 · 端点 · 验证 · 限额 · ai.profile 单条与打包 + 导出 · 超长识别 · 生图 / 视频 / 配音调用（`media`，实现即来自它）；任务编排、上下文组装、对话实现留在应用；**流式解码**（`provider.rs` 两个协议共用 `pump_stream`，提交 `847ba6c`，本地未推送）：断流 / 流内错误 / 非事件流都改为报错，断流归 `ProviderErrKind::Network`（全本生成会重试整章，最多 3 次） | `ai-profile-integration` |
-| reeve | `E:/my/桌面软件tauri/reeve` | crates.io 版本，**两处同值**：`src-tauri/Cargo.toml`（chat + client）与 `src-tauri/reeve-core/Cargo.toml`（只开 chat）；移动端经 `reeve_core::ai_profile` 跟随 | `0.1.7` | 2026-10-08 | 预置 · 协议 · 端点 · 验证 · 限额 · 模型清洗 · 历史裁剪 · ai.profile 单条与打包（桌面）；端点 · 预置 · 清洗（移动） | `ai-profile-integration` |
-| prism | `E:/my/桌面软件tauri/prism` | crates.io 版本（`src-tauri/Cargo.toml`，chat + client + image）；`mobile-tauri` 壳不依赖 | `0.1.7` | 2026-10-08 | 对话预置 · 协议（OpenAI 兼容 + Anthropic）· 端点 · 验证 · 模型清洗 · 限额 · 历史裁剪与超长重试 · ai.profile 单条与打包 + 导出 · **生图预置与调用**（`media::image`）；**流式解码**与**生图预置反推**（`infer_preset_key_for`）、素材库图片尺寸读真实宽高（提交 `e233275` / `82d65ff` / `e919ae3`，本地未推送，会话收尾以 prism 仓库为准）；对话实现、配图落盘入库留在应用 | `ai-profile-integration` |
-| aibid | `E:/my/backend_tauri/aibid` | crates.io 版本（`desktop/src-tauri/Cargo.toml`，`client` + 默认 `chat`）；桌面端 | `0.1.7` | 2026-10-08 | 对话预置 24 家 · 协议（OpenAI 兼容 + Anthropic）· 端点 · 验证 · 模型清洗 · 限额 · 超长识别 · ai.profile 单条与打包 + 导出（不带密钥）；对话 / 流式 / Anthropic 线格式 / 重试 / 代理 / 密钥存储留在应用；**视觉 / 向量维度**（crate 没有）做成 `model_caps.rs` 叠加表。**流式解码**（`stream`，本地 SSE 解析器已删，提交 `57ca6cc` / `63cbf42`，本地未推送）。未发布过，按用户决定不写存量迁移（接入提交 `bc15d13` / `bb76bfa` / `51aa48e`） | `ai-profile-integration` |
+| sigil | `E:/my/桌面软件tauri/sigil` | crates.io 版本（`src-tauri/Cargo.toml`） | `0.1.9` | 2026-11-27 | 预置 · 协议 · 端点 · 验证 · 限额 · 模型清洗 · 历史裁剪 · ai.profile 单条与打包 · **流式解码**（`stream`，本地 SSE 解析器已删）· **关思考**（`thinking_off_params`：网页翻译请求并入这些字段，服务商拒收时去掉重发一次、重发成功才按「地址 + 模型」记住；提交 `c279405`，本地未推送） | `ai-profile-integration` |
+| knowledge_base | `E:/my/桌面软件tauri/knowledge_base` | crates.io 版本（`src-tauri/Cargo.toml`，chat + client）；桌面与 Android 同一个 crate | `0.1.9` | 2026-11-27 | 预置（只用 OpenAI 兼容）· 端点 · 验证 · 限额 · 模型清洗 · ai.profile 单条与打包 · 超长识别（对话协议、RAG 预算、降档阶梯留在应用）；**流式解码**（共用 `read_sse_stream`，迁了写作助手 / RAG 对话 / 智能模式三个 SSE 站点，提交 `6d3ec0f` 起共 6 个，本地未推送）：断流 / 流内错误 / 非事件流都报错，**断流时错误卡片保留已显示的半截正文且不进下一轮上下文**（用户选定）；Ollama 原生 NDJSON 三处原样保留 | `ai-profile-integration` |
+| onestop | `E:/my/backend_tauri/onestop` | crates.io 版本（`src-tauri/Cargo.toml`，chat + client + image + video + tts）；只有桌面端碰模型服务 | `0.1.9` | 2026-11-27 | 对话预置 · 协议 · 端点 · 验证（保留非对话模型）· 限额 · ai.profile 单条与打包 · 超长识别 · **生图 / 视频 / 配音预置**（只取它调得通的协议：OpenAI images / 火山方舟视频 / OpenAI speech）；多模态调用仍是它自己的实现；**流式解码**三处全迁（主对话 `chat/mod.rs`、agent 的 OpenAI 与 Anthropic 两路工具循环，提交 `45b79fa` / `e088b91` / `39dfa61`，本地未推送）：断流时主对话保留「[未完成]」提示（产品取舍），工具循环断流不执行工具 | `ai-profile-integration` |
+| story_loom | `E:/my/桌面软件tauri/story_loom` | crates.io 版本（`src-tauri/Cargo.toml`，chat + client + image + video + tts） | `0.1.9` | 2026-11-27 | **四种能力全用**：预置 · 端点 · 验证 · 限额 · ai.profile 单条与打包 + 导出 · 超长识别 · 生图 / 视频 / 配音调用（`media`，实现即来自它）；任务编排、上下文组装、对话实现留在应用；**流式解码**（`provider.rs` 两个协议共用 `pump_stream`，提交 `847ba6c`，本地未推送）：断流 / 流内错误 / 非事件流都改为报错，断流归 `ProviderErrKind::Network`（全本生成会重试整章，最多 3 次） | `ai-profile-integration` |
+| reeve | `E:/my/桌面软件tauri/reeve` | crates.io 版本，**两处同值**：`src-tauri/Cargo.toml`（chat + client）与 `src-tauri/reeve-core/Cargo.toml`（只开 chat）；移动端经 `reeve_core::ai_profile` 跟随 | `0.1.9` | 2026-11-27 | 预置 · 协议 · 端点 · 验证 · 限额 · 模型清洗 · 历史裁剪 · ai.profile 单条与打包（桌面）；端点 · 预置 · 清洗（移动） | `ai-profile-integration` |
+| prism | `E:/my/桌面软件tauri/prism` | crates.io 版本（`src-tauri/Cargo.toml`，chat + client + image）；`mobile-tauri` 壳不依赖 | `0.1.9` | 2026-11-27 | 对话预置 · 协议（OpenAI 兼容 + Anthropic）· 端点 · 验证 · 模型清洗 · 限额 · 历史裁剪与超长重试 · ai.profile 单条与打包 + 导出 · **生图预置与调用**（`media::image`）；**流式解码**与**生图预置反推**（`infer_preset_key_for`）、素材库图片尺寸读真实宽高（提交 `e233275` / `82d65ff` / `e919ae3`，本地未推送，会话收尾以 prism 仓库为准）；对话实现、配图落盘入库留在应用 | `ai-profile-integration` |
+| aibid | `E:/my/backend_tauri/aibid` | crates.io 版本（`desktop/src-tauri/Cargo.toml`，`client` + 默认 `chat`）；桌面端 | `0.1.9` | 2026-11-27 | 对话预置 24 家 · 协议（OpenAI 兼容 + Anthropic）· 端点 · 验证 · 模型清洗 · 限额 · 超长识别 · ai.profile 单条与打包 + 导出（不带密钥）；对话 / 流式 / Anthropic 线格式 / 重试 / 代理 / 密钥存储留在应用；**视觉 / 向量维度**（crate 没有）做成 `model_caps.rs` 叠加表。**流式解码**（`stream`，本地 SSE 解析器已删，提交 `57ca6cc` / `63cbf42`，本地未推送）。未发布过，按用户决定不写存量迁移（接入提交 `bc15d13` / `bb76bfa` / `51aa48e`） | `ai-profile-integration` |
 
 > ⏳ sigil / knowledge_base / onestop / story_loom / reeve 的界面改动都**尚未实机验证**；代码测试全绿。
 > prism 已在 tauri dev 里验证「获取」（文本 / 图片），测试连接、导入导出、生图还没实测。
@@ -33,6 +33,19 @@
 >
 > 2026-10-02：**`0.1.6` 已发布到 crates.io**（tag `v0.1.6` 指向 `74277d7`，CI 全绿，docs.rs 已构建）。纯预置数据补丁：Claude 候选清单加入 Sonnet 5.5（官方档 / Claude Code 档 `claude-sonnet-5-5`，OpenRouter 档 `anthropic/claude-sonnet-5.5`），**不改任何预置的默认 model、不填静态限额**。
 > 下游**不用急着升**：这只是下拉候选里多一项，用户本来就能手填任意 id；各家顺手 `cargo update -p ai-profile` 即可，零代码改动。
+>
+> 2026-11-27：**`0.1.9` 已发布到 crates.io**（tag `v0.1.9` 指向 `6d7d1c7`，CI 全绿，文档站已同步）。两件事：
+> ① 新增 `sampling` 模块 —— story_loom 用户反馈选 Kimi `kimi-k3`「测试连接」一律 400：Moonshot K 系在 OpenAI 兼容接口上 temperature 只接受 1，
+> 下游写死的 0 / 0.2 / 0.7 全被拒。两道防线：发送前 `temperature_for` / `fixed_sampling` 纠正，表外模型被拒（`is_sampling_rejected`）去掉采样参数重发一次；
+> ② 逐家核对模型清单，换掉 9 条已被服务商下线的默认模型（火山方舟 / 千帆 / MiMo / Groq / Together / Seedream / Seedance / OpenAI 生图 / 硅基视频），MiniMax 对话地址改 api.minimax.cn。
+> 硅基四档与 Kimi 已用真实密钥调通（MiniMax-H3 视频用现有请求体即可）。
+> **七家下游当天全部升到 `0.1.9`**（均为本地提交，未推送；Cargo.lock 都只动 ai-profile 两行，sigil / reeve / story_loom / knowledge_base 的 `cargo update` 顺带改了别的包，已取回原文件手改）：
+> - **接入两道防线**（发 temperature 的四家）：story_loom `d298638`（`post_openai` 流式 / 非流式共用，services::ai 120 条）、
+>   knowledge_base `201ba1f`（`send_chat` 统一 12 处 OpenAI 兼容请求，lib 1167 条）、onestop `72dbeec`（并进主对话原有的自愈重试循环，agent 工具循环也挂了兜底，364 条）、
+>   aibid `bfe00c4`（并进关思考 / response_format / stream_options 的同一套「去字段重发」，顺带修了 f32 温度写进 JSON 变 0.6999… 的老问题；`model_caps.rs` 补 DeepSeek-V4.1-Flash / V4-Pro 为纯文本，1061 条）
+> - **只升依赖**：sigil `ea208de`（2144 条 + tsc）、reeve `8744086`（两处 Cargo.toml 同值，1885 条）、prism `2a044a2`（177 条）
+> - 用户能感知的变化：Kimi K 系模型可以正常测试连接与对话（前四家）；新建供应商时预置下拉的默认模型更新（已存配置不会被改，选了已下线模型的老配置要用户自己换）。⏳ 均未实机验证
+> - 待办：OpenAI 配音 `tts-1` 等 2027-01-06 停服，官方替代只走 Realtime API；硅基生图默认带「AI 生成」水印，关不关由各应用决定
 >
 > 2026-11-17：**`0.1.8` 已发布到 crates.io**（tag `v0.1.8` 指向 `401be17`，CI 全绿）。只改 `VerifyError::AuthFailed` 的提示文字：「密钥无效或已过期：…」→「鉴权失败（密钥无效、已过期，或账号 / 地区无权访问）：…」（403 常是地区限制 / 未开通，onestop 实测踩到），`code` / `detail` / 线格式不变。**onestop 已升**（`8eda463`，桌面端 334 条通过，本地未推送；「拉取模型」直接显示 crate 的错误文字，升级即生效）。其余六家不急：`cargo update -p ai-profile` 即可；其中 cross_pilot、knowledge_base、reeve、sigil 按 `code` 自写了「密钥无效或已过期」文案，不读 crate 文字，要统一说法需各自改界面文案。
 >
