@@ -39,7 +39,7 @@
 > 下游写死的 0 / 0.2 / 0.7 全被拒。两道防线：发送前 `temperature_for` / `fixed_sampling` 纠正，表外模型被拒（`is_sampling_rejected`）去掉采样参数重发一次；
 > ② 逐家核对模型清单，换掉 9 条已被服务商下线的默认模型（火山方舟 / 千帆 / MiMo / Groq / Together / Seedream / Seedance / OpenAI 生图 / 硅基视频），MiniMax 对话地址改 api.minimax.cn。
 > 硅基四档与 Kimi 已用真实密钥调通（MiniMax-H3 视频用现有请求体即可）。
-> **七家下游当天全部升到 `0.1.9`**（均为本地提交，未推送；Cargo.lock 都只动 ai-profile 两行，sigil / reeve / story_loom / knowledge_base 的 `cargo update` 顺带改了别的包，已取回原文件手改）：
+> **七家下游当天全部升到 `0.1.9`**（当天已推送主仓：story_loom / knowledge_base / sigil / reeve / onestop / prism；aibid 压在别的会话 24 个进行中的提交上，暂未推送；Cargo.lock 都只动 ai-profile 两行，sigil / reeve / story_loom / knowledge_base 的 `cargo update` 顺带改了别的包，已取回原文件手改）：
 > - **接入两道防线**（发 temperature 的四家）：story_loom `d298638`（`post_openai` 流式 / 非流式共用，services::ai 120 条）、
 >   knowledge_base `201ba1f`（`send_chat` 统一 12 处 OpenAI 兼容请求，lib 1167 条）、onestop `72dbeec`（并进主对话原有的自愈重试循环，agent 工具循环也挂了兜底，364 条）、
 >   aibid `bfe00c4`（并进关思考 / response_format / stream_options 的同一套「去字段重发」，顺带修了 f32 温度写进 JSON 变 0.6999… 的老问题；`model_caps.rs` 补 DeepSeek-V4.1-Flash / V4-Pro 为纯文本，1061 条）
