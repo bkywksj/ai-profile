@@ -3,6 +3,24 @@
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)，版本位的判定规则见
 [`docs/versioning.md`](docs/versioning.md)。
 
+## [未发布]
+
+### 新增
+- **`sampling` 模块：锁死采样参数的模型**。来自 story_loom 的用户反馈：选 Kimi 的 `kimi-k3`，「测试连接」一律 400 ——
+  应用发 `temperature: 0`，Moonshot 回 `invalid temperature: only 1 is allowed for this model`。2026-11-27 用真实密钥实测，
+  Moonshot K 系（`kimi-k2.5` / `kimi-k2.6` / `kimi-k3` / `kimi-k3.1-pro`）在 OpenAI 兼容接口上四个参数都只接受一个值：
+  `temperature=1`、`top_p=0.95`、`presence_penalty=0`、`frequency_penalty=0`（Anthropic 兼容地址不校验）
+  - **`sampling::fixed_sampling(model)`** → `Option<FixedSampling>`：按模型 id 最后一段的前缀查表（大小写不敏感，聚合站的 `moonshotai/kimi-k3` 也命中）
+  - **`sampling::temperature_for(model, requested)`**：只发 temperature 的下游用的捷径；调用方本来不发就仍然不发
+  - **`sampling::is_sampling_rejected(status, body)`**：表外的模型被拒时的判定（400 / 422、提到采样参数名、不是上下文超长），
+    命中就**去掉全部采样参数重发一次**。也覆盖 OpenAI 推理模型的 `Unsupported value: 'temperature' …`
+  - 公开常量 `FIXED_SAMPLING_MODELS` / `SAMPLING_PARAMS`，多语言规范新增 `conformance/sampling.json`
+  - 🔴 值一律 `f64`：`0.95_f32` 写进 JSON 会变成 `0.949999988079071`，服务端照样拒收
+
+### 说明
+- 不调用新接口的下游行为完全不变，`cargo update -p ai-profile` 即可。发 temperature 的下游应接入两道防线，
+  否则用户选 Kimi K 系模型时对话一律 400
+
 ## [0.1.8] - 2026-11-17
 
 **升级只需 `cargo update -p ai-profile`，不用改代码；只有一处提示文字变化，线格式不变。**

@@ -29,6 +29,7 @@ use ai_profile::preset::{
     infer_preset_key, infer_preset_key_for, model_limits, preset_by_key, presets,
     thinking_off_params, vendors_all,
 };
+use ai_profile::sampling::{fixed_sampling, is_sampling_rejected, temperature_for};
 use ai_profile::stream::{
     is_stream_options_rejected, looks_like_html, StopReason, StreamDecoder, StreamEvent,
 };
@@ -1118,6 +1119,120 @@ fn history_json() -> Value {
     )
 }
 
+// ── 采样参数约束 ─────────────────────────────────────────────────
+
+fn sampling_json() -> Value {
+    let models = [
+        "kimi-k3",
+        "kimi-k3.1-pro",
+        "kimi-k2.5",
+        "KIMI-K3",
+        "  kimi-k3  ",
+        "moonshotai/kimi-k3",
+        "Pro/moonshotai/Kimi-K2.5",
+        "kimi-k2-0711-preview",
+        "kimi-k2-thinking",
+        "my-kimi-k3",
+        "deepseek-flash",
+        "",
+        "moonshotai/",
+    ];
+    let mut cases: Vec<Value> = models
+        .iter()
+        .map(|m| {
+            json!({
+                "fn": "fixed_sampling",
+                "input": { "model": m },
+                "expected": fixed_sampling(m),
+            })
+        })
+        .collect();
+    let temps: [(&str, Option<f64>, &str); 5] = [
+        ("kimi-k3", Some(0.0), "锁死的模型：换成唯一接受的值"),
+        ("kimi-k3", Some(0.7), "锁死的模型：换成唯一接受的值"),
+        ("kimi-k3", None, "调用方本来不发：仍然不发"),
+        ("deepseek-flash", Some(0.7), "不受限：原样返回"),
+        ("deepseek-flash", None, "不受限且不发"),
+    ];
+    cases.extend(temps.iter().map(|(m, t, name)| {
+        json!({
+            "fn": "temperature_for",
+            "name": name,
+            "input": { "model": m, "requested": t },
+            "expected": temperature_for(m, *t),
+        })
+    }));
+    let rejects: [(&str, u16, &str); 8] = [
+        (
+            "Moonshot temperature",
+            400,
+            r#"{"error":{"message":"invalid temperature: only 1 is allowed for this model","type":"invalid_request_error"}}"#,
+        ),
+        (
+            "Moonshot top_p",
+            400,
+            r#"{"error":{"message":"invalid top_p: only 0.95 is allowed for this model","type":"invalid_request_error"}}"#,
+        ),
+        (
+            "OpenAI 推理模型",
+            400,
+            r#"{"error":{"message":"Unsupported value: 'temperature' does not support 0.2 with this model. Only the default (1) value is supported.","type":"invalid_request_error","param":"temperature","code":"unsupported_value"}}"#,
+        ),
+        (
+            "422 同样检查，大小写不敏感",
+            422,
+            r#"{"detail":"Temperature must be 1 for this model"}"#,
+        ),
+        (
+            "状态码不是 400 / 422",
+            401,
+            r#"{"error":{"message":"invalid temperature"}}"#,
+        ),
+        ("服务端错误", 500, "temperature"),
+        (
+            "没提采样参数",
+            400,
+            r#"{"error":{"message":"model not found"}}"#,
+        ),
+        (
+            "上下文超长优先：要裁历史，去掉 temperature 没用",
+            400,
+            r#"{"error":{"message":"maximum context length is 8192 tokens (temperature=0.7)"}}"#,
+        ),
+    ];
+    cases.extend(rejects.iter().map(|(name, status, body)| {
+        json!({
+            "fn": "is_sampling_rejected",
+            "name": name,
+            "input": { "status": status, "body": body },
+            "expected": is_sampling_rejected(*status, body),
+        })
+    }));
+    let table: Vec<Value> = ai_profile::sampling::FIXED_SAMPLING_MODELS
+        .iter()
+        .map(|(prefix, s)| json!({ "prefix": prefix, "sampling": s }))
+        .collect();
+    with_rules(
+        with_cases(
+            header(
+                "采样参数约束",
+                "有的模型只接受固定的采样参数（如 Moonshot K 系 temperature 只能是 1），传别的值直接 400。\
+                 fixed_sampling：模型 id 去掉两端空白，取最后一个 / 之后的部分并 ASCII 小写；为空 → null；\
+                 否则按 rules.fixedSampling 的顺序找第一个 prefix 是它前缀的条目，返回其 sampling（不受限的项为 null），找不到 → null。\
+                 temperature_for：requested 为 null → null；否则 fixed_sampling 有 temperature 就返回它，没有就返回 requested。\
+                 is_sampling_rejected：状态码不是 400 或 422 → false；是上下文超长（见 history.json 的 is_context_overflow）→ false；\
+                 否则响应体 ASCII 小写后包含 rules.params 任一子串 → true，否则 false。\
+                 被拒时调用方应去掉全部采样参数重发一次。数值写进请求体时要按十进制原样输出（0.95 不能变成 0.949999988…）。",
+            ),
+            cases,
+        ),
+        json!({
+            "fixedSampling": table,
+            "params": ai_profile::sampling::SAMPLING_PARAMS,
+        }),
+    )
+}
+
 // ── 流式解码 ─────────────────────────────────────────────────────
 
 /// 跑一遍解码器，得到 `{ events, outcome }`。`abort` 为真时不读到 EOF，而是取消；
@@ -1759,6 +1874,7 @@ pub fn render_all() -> BTreeMap<&'static str, String> {
         ("conformance/preset_lookup.json", preset_lookup_json()),
         ("conformance/history.json", history_json()),
         ("conformance/stream.json", stream_json()),
+        ("conformance/sampling.json", sampling_json()),
     ];
     files
         .into_iter()

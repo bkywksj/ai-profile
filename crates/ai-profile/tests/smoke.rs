@@ -122,6 +122,28 @@ fn thinking_off_is_usable_from_outside() {
     );
 }
 
+/// 🔴 采样参数约束从外部可用：`FixedSampling` 是 `non_exhaustive`，下游只读字段、不构造，
+/// 按表纠正与被拒判定两道防线都能调到。
+#[test]
+fn sampling_constraints_are_usable_from_outside() {
+    use ai_profile::sampling;
+
+    let s = sampling::fixed_sampling("kimi-k3").expect("kimi-k3 锁死了采样参数");
+    assert_eq!(s.temperature, Some(1.0));
+    assert_eq!(s.top_p, Some(0.95));
+    assert!(sampling::fixed_sampling("deepseek-flash").is_none());
+
+    assert_eq!(sampling::temperature_for("kimi-k3", Some(0.0)), Some(1.0));
+    assert_eq!(sampling::temperature_for("kimi-k3", None), None);
+
+    assert!(sampling::is_sampling_rejected(
+        400,
+        r#"{"error":{"message":"invalid temperature: only 1 is allowed for this model"}}"#
+    ));
+    assert!(!sampling::FIXED_SAMPLING_MODELS.is_empty());
+    assert!(sampling::SAMPLING_PARAMS.contains(&"temperature"));
+}
+
 /// 没有 base_url 的预置必须能被用户自己填地址 —— 即它不该同时没有 base_url
 /// 又没有任何 match_hosts 和提示，那样用户不知道该填什么。
 #[test]
