@@ -3,7 +3,9 @@
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)，版本位的判定规则见
 [`docs/versioning.md`](docs/versioning.md)。
 
-## [未发布]
+## [0.1.9] - 2026-11-27
+
+**升级只需 `cargo update -p ai-profile`，不用改代码。** 两件事：新增 `sampling` 模块（Kimi K 系锁死 temperature，用户选 kimi-k3 对话一律 400）；逐家核对模型清单，换掉 9 条已被服务商下线的默认模型。
 
 ### 新增
 - **`sampling` 模块：锁死采样参数的模型**。来自 story_loom 的用户反馈：选 Kimi 的 `kimi-k3`，「测试连接」一律 400 ——

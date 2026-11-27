@@ -244,7 +244,7 @@
       "name": "上下文超长优先：要裁历史，去掉 temperature 没用"
     }
   ],
-  "crateVersion": "0.1.8",
+  "crateVersion": "0.1.9",
   "description": "有的模型只接受固定的采样参数（如 Moonshot K 系 temperature 只能是 1），传别的值直接 400。fixed_sampling：模型 id 去掉两端空白，取最后一个 / 之后的部分并 ASCII 小写；为空 → null；否则按 rules.fixedSampling 的顺序找第一个 prefix 是它前缀的条目，返回其 sampling（不受限的项为 null），找不到 → null。temperature_for：requested 为 null → null；否则 fixed_sampling 有 temperature 就返回它，没有就返回 requested。is_sampling_rejected：状态码不是 400 或 422 → false；是上下文超长（见 history.json 的 is_context_overflow）→ false；否则响应体 ASCII 小写后包含 rules.params 任一子串 → true，否则 false。被拒时调用方应去掉全部采样参数重发一次。数值写进请求体时要按十进制原样输出（0.95 不能变成 0.949999988…）。",
   "generatedBy": "cargo xtask gen-spec（期望值由 Rust 参考实现算出，请勿手改）",
   "rules": {
