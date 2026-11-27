@@ -104,7 +104,7 @@ pub(super) const IMAGE_PRESETS: &[ProviderPreset] = &[
         default_extra: &[],
         apply_url: Some("https://cloud.siliconflow.cn/account/ak"),
         is_local: false,
-        verified_at: None,
+        verified_at: Some("2026-11-27"),
         thinking_off: None,
     },
     // ── 国际 ─────────────────────────────────────────────────────

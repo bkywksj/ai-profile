@@ -118,9 +118,9 @@ pub(super) const VIDEO_PRESETS: &[ProviderPreset] = &[
         hint: Some("与对话 / 生图 / 配音同一个密钥"),
         base_url: Some("https://api.siliconflow.cn/v1"),
         // Wan2.2-I2V-A14B 于 2026-11-10 下线（无过渡期）、Wan2.1-I2V 于 2025-09-04 下线，在架只剩 MiniMax-H3（¥0.5/秒）。
-        // ⚠️ H3 的参数改成 duration / resolution / ratio / images[]（带 role），image_size 被忽略；
-        //    旧的 image 字段还收不收没核实 —— SiliconFlowVideoProvider 的请求体待真实密钥验证后再改
-        //    （硅基更新日志，2026-11-27 核对）
+        // H3 文档里的参数是 duration / resolution / ratio / images[]（带 role），但 2026-11-27 用真实密钥实测：
+        // SiliconFlowVideoProvider 现有请求体 {model, prompt, image_size, image} 照样收，首帧逐像素生效，
+        // 出 768x1376、5.17 秒、带音轨，约 105 秒出片 —— 请求体不用改
         model: "MiniMaxAI/MiniMax-H3",
         models: &[ModelOption::plain("MiniMaxAI/MiniMax-H3")],
         protocol: Protocol::OpenAiCompatible,
@@ -129,7 +129,7 @@ pub(super) const VIDEO_PRESETS: &[ProviderPreset] = &[
         default_extra: &[],
         apply_url: Some("https://cloud.siliconflow.cn/account/ak"),
         is_local: false,
-        verified_at: None,
+        verified_at: Some("2026-11-27"),
         thinking_off: None,
     },
     ProviderPreset {

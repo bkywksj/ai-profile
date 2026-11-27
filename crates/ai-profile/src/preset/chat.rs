@@ -273,7 +273,7 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
         default_extra: &[],
         apply_url: Some("https://platform.moonshot.cn/console/api-keys"),
         is_local: false,
-        verified_at: None,
+        verified_at: Some("2026-11-27"),
         thinking_off: None,
     },
     ProviderPreset {
@@ -302,7 +302,7 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
         default_extra: &[],
         apply_url: Some("https://cloud.siliconflow.cn/account/ak"),
         is_local: false,
-        verified_at: None,
+        verified_at: Some("2026-11-27"),
         // 适用于大多数推理模型（官方文档，2026-10-08 核对）
         thinking_off: Some(ENABLE_THINKING_FALSE),
     },

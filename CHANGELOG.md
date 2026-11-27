@@ -47,9 +47,12 @@ Kimi `kimi-k3.1-pro`；通义 `qwen3.8-flash` / `qwen3.7-plus` / `qwen4-max`；G
 **刻意没换的默认**：OpenAI 官方仍是 `gpt-5.6-terra` —— `gpt-6.1-terra` 更便宜，但官方写明它调工具必须走 Responses API，
 走 Chat Completions 带 tools 的下游换过去会坏；Kimi 仍是 `kimi-k3`（k3.1-pro 更便宜只见于第三方报价）；海螺仍是 `Hailuo-02`（2.3 系列支持首尾帧与否没核实）。
 
-### 待验证
-- ⚠️ `siliconflow_video`：MiniMax-H3 的参数改成 `duration` / `resolution` / `ratio` / `images[]`（带 role），`image_size` 被忽略，
-  旧的 `image` 字段还收不收没核实。`SiliconFlowVideoProvider` 的请求体本版未改，需真实密钥验证
+### 实测与待办
+- ✅ `siliconflow_video`：MiniMax-H3 文档里的参数改成了 `duration` / `resolution` / `ratio` / `images[]`，但用真实密钥实测，
+  `SiliconFlowVideoProvider` 现有请求体（`image_size` + `image`）照样收、首帧生效（768x1376、5.17 秒、带音轨），请求体不用改。
+  硅基流动的对话 / 生图 / 视频 / 配音四档与 Kimi 档都已实测调通，`verified_at` 填 2026-11-27
+- 硅基生图自 2026-09-30 起默认在图上加可见的「AI 生成」水印（关掉要带请求头 `X-Enable-Watermark: 0`）。本库没有替调用方关，
+  要不要关属于产品与合规取舍，留给应用决定
 - ⚠️ `openai_tts`：`tts-1` / `tts-1-hd` / `gpt-4o-mini-tts` 全部于 2027-01-06 停服，官方替代只走 Realtime API，停服前要决定这一档的去留
 - 模型清洗补特征词 `minimax-h3`（视频），「获取模型」里它不再混进对话下拉；对话的 `MiniMax-M3` 不受影响
 

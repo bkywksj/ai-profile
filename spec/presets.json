@@ -443,7 +443,7 @@
       "protocol": "openai_compatible",
       "thinkingOff": null,
       "vendorId": "moonshot",
-      "verifiedAt": null
+      "verifiedAt": "2026-11-27"
     },
     {
       "applyUrl": "https://cloud.siliconflow.cn/account/ak",
@@ -482,7 +482,7 @@
         "enable_thinking": false
       },
       "vendorId": "siliconflow",
-      "verifiedAt": null
+      "verifiedAt": "2026-11-27"
     },
     {
       "applyUrl": "https://console.volcengine.com/ark/region:ark+cn-beijing/apiKey",
@@ -1417,7 +1417,7 @@
       "protocol": "openai_compatible",
       "thinkingOff": null,
       "vendorId": "siliconflow",
-      "verifiedAt": null
+      "verifiedAt": "2026-11-27"
     },
     {
       "applyUrl": "https://platform.openai.com/api-keys",
@@ -1684,7 +1684,7 @@
       "protocol": "openai_compatible",
       "thinkingOff": null,
       "vendorId": "siliconflow",
-      "verifiedAt": null
+      "verifiedAt": "2026-11-27"
     },
     {
       "applyUrl": "https://open.bigmodel.cn/usercenter/apikeys",
@@ -1912,7 +1912,7 @@
       "protocol": "openai_compatible",
       "thinkingOff": null,
       "vendorId": "siliconflow",
-      "verifiedAt": null
+      "verifiedAt": "2026-11-27"
     },
     {
       "applyUrl": "https://platform.openai.com/api-keys",

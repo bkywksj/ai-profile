@@ -59,8 +59,8 @@
 | `deepseek` | DeepSeek | `https://api.deepseek.com/v1` | `deepseek-flash` | OpenAI 兼容 | 2026-09-17 |
 | `zhipu` | 智谱 GLM | `https://open.bigmodel.cn/api/paas/v4` | `glm-5.3` | OpenAI 兼容 | 未核实 |
 | `qwen` | 通义千问（阿里云百炼） | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `qwen-plus` | OpenAI 兼容 | 未核实 |
-| `moonshot` | 月之暗面 Kimi | `https://api.moonshot.cn/v1` | `kimi-k3` | OpenAI 兼容 | 未核实 |
-| `siliconflow` | 硅基流动 SiliconFlow | `https://api.siliconflow.cn/v1` | `deepseek-ai/DeepSeek-V4.1-Flash` | OpenAI 兼容 | 未核实 |
+| `moonshot` | 月之暗面 Kimi | `https://api.moonshot.cn/v1` | `kimi-k3` | OpenAI 兼容 | 2026-11-27 |
+| `siliconflow` | 硅基流动 SiliconFlow | `https://api.siliconflow.cn/v1` | `deepseek-ai/DeepSeek-V4.1-Flash` | OpenAI 兼容 | 2026-11-27 |
 | `volcengine_ark` | 火山方舟（豆包） | `https://ark.cn-beijing.volces.com/api/v3` | `doubao-seed-2-0-lite-260428` | OpenAI 兼容 | 未核实 |
 | `tencent_tokenhub` | 腾讯 TokenHub | `https://tokenhub.tencentmaas.com/v1` | `hy3` | OpenAI 兼容 | 未核实 |
 | `minimax` | MiniMax（稀宇科技） | `https://api.minimax.cn/v1` | `MiniMax-M3.1-Flash` | OpenAI 兼容 | 未核实 |
@@ -85,7 +85,7 @@
 |---|---|---|---|---|---|
 | `seedream_image` | 即梦 Seedream（火山方舟） | `https://ark.cn-beijing.volces.com/api/v3` | `doubao-seedream-5-0-flash-260915` | 按地址识别 | 未核实 |
 | `wan_image` | 通义万相（阿里百炼） | `https://dashscope.aliyuncs.com/api/v1` | `wan2.2-t2i-flash` | 按地址识别 | 未核实 |
-| `siliconflow_image` | 硅基流动 生图 | `https://api.siliconflow.cn/v1` | `Kwai-Kolors/Kolors` | 按地址识别 | 未核实 |
+| `siliconflow_image` | 硅基流动 生图 | `https://api.siliconflow.cn/v1` | `Kwai-Kolors/Kolors` | 按地址识别 | 2026-11-27 |
 | `openai_image` | OpenAI 生图 | `https://api.openai.com/v1` | `gpt-image-2.6-flare` | 按地址识别 | 未核实 |
 | `custom_image` | 自定义生图端点 | `—` | `—` | 按地址识别 | 未核实 |
 
@@ -96,7 +96,7 @@
 | `seedance` | 即梦 Seedance（火山方舟） | `https://ark.cn-beijing.volces.com/api/v3` | `doubao-seedance-2-0-mini-260615` | 按地址识别 | 未核实 |
 | `minimax_video` | 海螺 MiniMax 视频 | `https://api.minimaxi.com/v1` | `MiniMax-Hailuo-02` | 按地址识别 | 未核实 |
 | `vidu_video` | Vidu 视频（阿里百炼） | `https://dashscope.aliyuncs.com/api/v1` | `vidu/viduq3-turbo_img2video` | 按地址识别 | 未核实 |
-| `siliconflow_video` | 硅基流动 视频 | `https://api.siliconflow.cn/v1` | `MiniMaxAI/MiniMax-H3` | 按地址识别 | 未核实 |
+| `siliconflow_video` | 硅基流动 视频 | `https://api.siliconflow.cn/v1` | `MiniMaxAI/MiniMax-H3` | 按地址识别 | 2026-11-27 |
 | `zhipu_video` | 智谱 CogVideoX | `https://open.bigmodel.cn/api/paas/v4` | `cogvideox-flash` | 按地址识别 | 未核实 |
 | `ai302_minimax_video` | 302.AI 视频·海螺 | `https://api.302.ai/minimaxi/v1` | `MiniMax-Hailuo-02` | 按地址识别 | 未核实 |
 | `ai302_zhipu_video` | 302.AI 视频·智谱 | `https://api.302.ai/zhipu/api/paas/v4` | `cogvideox-flash` | 按地址识别 | 未核实 |
@@ -107,7 +107,7 @@
 | 预置 key | 名称 | Base URL | 默认模型 | 协议 | 核实于 |
 |---|---|---|---|---|---|
 | `volc_tts` | 字节豆包 配音（火山语音） | `https://openspeech.bytedance.com/api/v1/tts` | `volcano_tts` | 按地址识别 | 未核实 |
-| `siliconflow_tts` | 硅基流动 配音 CosyVoice | `https://api.siliconflow.cn/v1` | `FunAudioLLM/CosyVoice2-0.5B` | 按地址识别 | 未核实 |
+| `siliconflow_tts` | 硅基流动 配音 CosyVoice | `https://api.siliconflow.cn/v1` | `FunAudioLLM/CosyVoice2-0.5B` | 按地址识别 | 2026-11-27 |
 | `openai_tts` | OpenAI 配音 | `https://api.openai.com/v1` | `tts-1` | 按地址识别 | 未核实 |
 | `custom_tts` | 自定义配音端点 | `—` | `—` | 按地址识别 | 未核实 |
 
