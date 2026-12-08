@@ -47,6 +47,14 @@ pub struct VideoGenParams {
     pub resolution: String,
     /// 时长秒数
     pub duration: u32,
+    /// 是否让模型同时出声音（音效 / 人声 / 配乐）。
+    ///
+    /// `None` = 不下发，沿用各家默认（行为与旧版逐字一致）。各家默认**不一样**：
+    /// Seedance 1.5 pro / 2.x 默认**带声**（多花钱），百炼 Vidu q3 与智谱默认**无声**。
+    /// 调用方要配音、后期自己合声时传 `Some(false)` 省钱；要用视频原声时传 `Some(true)`。
+    ///
+    /// 只对确认支持的模型下发，其余忽略（宁可不发，也不发会被拒的字段），见 [`supports_audio`]。
+    pub audio: Option<bool>,
 }
 
 impl Default for VideoGenParams {
@@ -58,6 +66,7 @@ impl Default for VideoGenParams {
             ratio: "9:16".to_string(),
             resolution: "720p".to_string(),
             duration: 5,
+            audio: None,
         }
     }
 }
@@ -182,7 +191,7 @@ impl VideoProvider for ArkVideoProvider {
                 "role": "last_frame",
             }));
         }
-        let body = serde_json::json!({
+        let mut body = serde_json::json!({
             "model": self.config.model,
             "content": content,
             // 顶层字段仅为 Ark 兼容中转站兜底；官方 Ark 忽略这三项、只认 text 里的 --dur/--rs/--rt
@@ -190,6 +199,10 @@ impl VideoProvider for ArkVideoProvider {
             "resolution": params.resolution,
             "duration": params.duration,
         });
+        // 有声开关：顶层 generate_audio（默认 true）；只对 Seedance 1.5 pro / 2.x 下发
+        if let (Some(on), true) = (params.audio, ark_model_has_audio(&self.config.model)) {
+            body["generate_audio"] = serde_json::Value::Bool(on);
+        }
 
         let resp = self
             .client
@@ -664,7 +677,7 @@ struct DashResponse {
 
 impl VideoProvider for ViduVideoProvider {
     async fn submit(&self, params: &VideoGenParams) -> Result<String, MediaError> {
-        let body = serde_json::json!({
+        let mut body = serde_json::json!({
             "model": self.config.model,
             "input": {
                 // 分镜出图作首帧（base64 data URL 或公网 URL）
@@ -677,6 +690,10 @@ impl VideoProvider for ViduVideoProvider {
                 "resolution": params.resolution.to_uppercase(),
             },
         });
+        // 有声开关：parameters.audio（默认 false）；只有 viduq3 系列支持
+        if let (Some(on), true) = (params.audio, vidu_model_has_audio(&self.config.model)) {
+            body["parameters"]["audio"] = serde_json::Value::Bool(on);
+        }
         let resp = self
             .client
             .get()?
@@ -823,12 +840,16 @@ impl VideoProvider for ZhipuVideoProvider {
         } else {
             serde_json::json!([params.image, params.last_image])
         };
-        let body = serde_json::json!({
+        let mut body = serde_json::json!({
             "model": self.config.model,
             "prompt": params.prompt,
             // 分镜出图作首帧（base64 data URL 或公网 URL）；首尾帧模式下为 [首帧, 尾帧]
             "image_url": image_url,
         });
+        // 有声开关：顶层 with_audio（默认 false）；CogVideoX 与智谱上的 Vidu 图生视频支持
+        if let (Some(on), true) = (params.audio, zhipu_model_has_audio(&self.config.model)) {
+            body["with_audio"] = serde_json::Value::Bool(on);
+        }
         let resp = self
             .client
             .get()?
@@ -1276,6 +1297,38 @@ pub fn supports_last_frame(endpoint: &str, extra: &str) -> bool {
     true
 }
 
+/// 火山方舟上能开关声音的模型：Seedance 1.5 pro 与 2.x（`generate_audio`）。1.0 系列没有声音，不下发。
+fn ark_model_has_audio(model: &str) -> bool {
+    let m = model.to_ascii_lowercase();
+    m.contains("seedance-1-5") || m.contains("seedance-1.5") || m.contains("seedance-2")
+}
+
+/// 百炼 Vidu：只有 viduq3 系列有 `parameters.audio`。
+fn vidu_model_has_audio(model: &str) -> bool {
+    model.to_ascii_lowercase().contains("viduq3")
+}
+
+/// 智谱：CogVideoX 全系与图生 / 首尾帧 / 参考生的 Vidu 有 `with_audio`；Vidu 文生视频没有。
+fn zhipu_model_has_audio(model: &str) -> bool {
+    let m = model.to_ascii_lowercase();
+    m.contains("cogvideox") || (m.contains("vidu") && !m.ends_with("-text"))
+}
+
+/// 当前视频供应商 + 模型是否支持 [`VideoGenParams::audio`] 开关（核对官方文档 2026-12-08）：
+/// 火山方舟 Seedance 1.5 pro / 2.x（`generate_audio`，默认带声）、百炼 viduq3（`parameters.audio`，默认无声）、
+/// 智谱 CogVideoX / Vidu 图生（`with_audio`，默认无声）。
+///
+/// 返回 false 时传了 `audio` 也会被忽略；调用方可据此在界面上提示「该模型不支持关 / 开声音」。
+/// 与 [`supports_last_frame`] 一样先排除中转站：New API / 硅基流动 / 海螺一律 false。
+pub fn supports_audio(endpoint: &str, extra: &str, model: &str) -> bool {
+    match VideoProtocol::detect(endpoint, extra) {
+        VideoProtocol::Ark => ark_model_has_audio(model),
+        VideoProtocol::Vidu => vidu_model_has_audio(model),
+        VideoProtocol::Zhipu => zhipu_model_has_audio(model),
+        _ => false,
+    }
+}
+
 /// 把视频供应商的原始错误翻译成可操作的中文（审核拦截最常见），其余原样截断。
 pub fn explain_error(raw: &str) -> String {
     let low = raw.to_ascii_lowercase();
@@ -1509,6 +1562,39 @@ mod dispatch_tests {
             VideoProtocol::detect("https://API.MINIMAXI.COM/v1", ""),
             VideoProtocol::Minimax
         );
+    }
+
+    #[test]
+    fn supports_audio_by_model() {
+        let ark = "https://ark.cn-beijing.volces.com/api/v3";
+        assert!(supports_audio(ark, "", "doubao-seedance-1-5-pro-251215"));
+        assert!(supports_audio(ark, "", "doubao-seedance-2-0-260128"));
+        assert!(
+            !supports_audio(ark, "", "doubao-seedance-1-0-pro-250528"),
+            "1.0 无声音"
+        );
+        let ds = "https://dashscope.aliyuncs.com/api/v1";
+        assert!(supports_audio(ds, "", "vidu/viduq3-pro_img2video"));
+        assert!(!supports_audio(ds, "", "vidu/viduq2-pro_img2video"));
+        let zp = "https://open.bigmodel.cn/api/paas/v4";
+        assert!(supports_audio(zp, "", "cogvideox-3"));
+        assert!(supports_audio(zp, "", "viduq1-image"));
+        assert!(!supports_audio(zp, "", "viduq1-text"));
+        assert!(!supports_audio(
+            "https://api.siliconflow.cn/v1",
+            "",
+            "Wan-AI/Wan2.2-I2V-A14B"
+        ));
+        assert!(!supports_audio(
+            "https://api.minimaxi.com/v1",
+            "",
+            "MiniMax-Hailuo-02"
+        ));
+        assert!(!supports_audio(
+            "https://relay.example.com/v1",
+            r#"{"video_api":"newapi"}"#,
+            "doubao-seedance-1-5-pro"
+        ));
     }
 
     #[test]

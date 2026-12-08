@@ -3,6 +3,20 @@
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)，版本位的判定规则见
 [`docs/versioning.md`](docs/versioning.md)。
 
+## [Unreleased]
+
+**升级只需 `cargo update -p ai-profile`，不用改代码。**
+
+### 新增
+- **视频「是否带声」开关 `VideoGenParams::audio: Option<bool>`** 与 **`video::supports_audio(endpoint, extra, model)`**。
+  来自 story_loom 的声音方案：用 TTS 配音时，Seedance 1.5 pro / 2.x 默认连声音一起出（多花钱、成片里还会被静音丢掉）；
+  要用视频原声时，百炼 viduq3 与智谱默认却是无声。2026-12-08 对照官方文档：
+  - 火山方舟 Seedance 1.5 pro / 2.x → 顶层 `generate_audio`（默认 true）；1.0 系列没有声音，不下发
+  - 百炼 Vidu q3 → `parameters.audio`（默认 false）
+  - 智谱 CogVideoX / Vidu 图生 → 顶层 `with_audio`（默认 false）
+  - 海螺 / 硅基流动 / New API 中转站不下发
+  - `None`（默认）= 不下发，请求体与旧版逐字一致；下游用 `..Default::default()` 构造的不受影响
+
 ## [0.1.9] - 2026-11-27
 
 **升级只需 `cargo update -p ai-profile`，不用改代码。** 两件事：新增 `sampling` 模块（Kimi K 系锁死 temperature，用户选 kimi-k3 对话一律 400）；逐家核对模型清单，换掉 9 条已被服务商下线的默认模型。

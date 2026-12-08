@@ -527,6 +527,93 @@ async fn zhipu_video() {
     assert_succeeded(run_to_done(&p).await, "https://v/zp.mp4");
 }
 
+/// 只验证提交请求体：按 `check` 判 body，命中才回 200。
+async fn submit_body_matches(
+    p: &impl VideoProvider,
+    s: &MockServer,
+    params: &VideoGenParams,
+    ok: serde_json::Value,
+    check: impl Fn(&serde_json::Value) -> bool + Send + Sync + 'static,
+) {
+    let _m = Mock::given(method("POST"))
+        .and(move |req: &wiremock::Request| {
+            serde_json::from_slice::<serde_json::Value>(&req.body).is_ok_and(|v| check(&v))
+        })
+        .respond_with(ResponseTemplate::new(200).set_body_json(ok))
+        .expect(1)
+        .mount_as_scoped(s)
+        .await;
+    p.submit(params).await.expect("请求体符合预期");
+}
+
+fn cfg_with_model(endpoint: String, model: &str) -> VideoGenConfig {
+    VideoGenConfig {
+        model: model.into(),
+        ..video_cfg(endpoint)
+    }
+}
+
+/// 有声开关：Seedance 1.5 发顶层 generate_audio；None 与不支持的模型都不发（行为与旧版一致）。
+#[tokio::test]
+async fn video_audio_toggle_ark() {
+    let s = MockServer::start().await;
+    let ok = json!({"id": "cgt-a"});
+    let ep = format!("{}/api/v3", s.uri());
+    let p = ArkVideoProvider::with_http(
+        cfg_with_model(ep.clone(), "doubao-seedance-1-5-pro-251215"),
+        &http(),
+    );
+    let off = VideoGenParams {
+        audio: Some(false),
+        ..video_params()
+    };
+    submit_body_matches(&p, &s, &off, ok.clone(), |v| {
+        v["generate_audio"] == json!(false)
+    })
+    .await;
+    submit_body_matches(&p, &s, &video_params(), ok.clone(), |v| {
+        v.get("generate_audio").is_none()
+    })
+    .await;
+    let old = ArkVideoProvider::with_http(
+        cfg_with_model(ep, "doubao-seedance-1-0-pro-250528"),
+        &http(),
+    );
+    submit_body_matches(&old, &s, &off, ok, |v| v.get("generate_audio").is_none()).await;
+}
+
+/// 百炼 viduq3：parameters.audio；智谱：顶层 with_audio。
+#[tokio::test]
+async fn video_audio_toggle_vidu_and_zhipu() {
+    let s = MockServer::start().await;
+    let on = VideoGenParams {
+        audio: Some(true),
+        ..video_params()
+    };
+
+    let vidu = ViduVideoProvider::with_http(
+        cfg_with_model(format!("{}/api/v1", s.uri()), "vidu/viduq3-pro_img2video"),
+        &http(),
+    );
+    submit_body_matches(
+        &vidu,
+        &s,
+        &on,
+        json!({"output": {"task_id": "vd-a"}}),
+        |v| v["parameters"]["audio"] == json!(true),
+    )
+    .await;
+
+    let zp = ZhipuVideoProvider::with_http(
+        cfg_with_model(format!("{}/api/paas/v4", s.uri()), "cogvideox-3"),
+        &http(),
+    );
+    submit_body_matches(&zp, &s, &on, json!({"id": "zp-a"}), |v| {
+        v["with_audio"] == json!(true)
+    })
+    .await;
+}
+
 /// New API：🔴 轮询必须用返回的 `id`（task_xxx），不是 uuid 的 `task_id` —— 用错就永远 404。
 #[tokio::test]
 async fn newapi_video_polls_with_id_not_task_id() {
