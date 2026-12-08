@@ -3,9 +3,10 @@
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)，版本位的判定规则见
 [`docs/versioning.md`](docs/versioning.md)。
 
-## [Unreleased]
+## [0.2.0] - 2026-12-08
 
-**升级只需 `cargo update -p ai-profile`，不用改代码。**
+**升级要把 `Cargo.toml` 里的 `ai-profile` 改成 `"0.2.0"`**（0.x 阶段 Cargo 不会从 0.1 自动升到 0.2），**代码不用改**：
+本版只有新增，没有破坏性变更。补丁号到 10 进一位是维护者的版本号习惯，不代表有不兼容改动。
 
 ### 新增
 - **视频「是否带声」开关 `VideoGenParams::audio: Option<bool>`** 与 **`video::supports_audio(endpoint, extra, model)`**。
