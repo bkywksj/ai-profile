@@ -26,7 +26,7 @@
 > **七家当天全部升到 `0.2.1`**（均为本地提交，只动 `Cargo.toml` + `Cargo.lock`，锁文件只变 ai-profile 两行，零代码改动；knowledge_base / onestop / reeve 的 `cargo update` 顺带改了 toml / libloading / windows-sys，已取回原文件手改）：
 > sigil `6db3c38`（lib 2122 + tsc）、knowledge_base `7fbe4a04`（lib 1220 等）、reeve `11cddbee`（两处同值，1975 条通过；唯一失败 `codex_skills_mirror_claude_skills` 来自别的会话未提交的技能文件）、
 > prism `59821b3`（183 条）、onestop `592b31f`（503 条）、aibid `5bc4837`（1103 条）、story_loom `cf5bf87`（0.2.0 → 0.2.1，本地 `[patch.crates-io]` 已去掉；测试目标编译通过）。
-> 用户能感知的变化：预置下拉多了 gpt-6.3-astra / MiniMax-M4；用生图的 story_loom / prism / onestop 给 Kolors 多张参考图不再 400。⏳ 未实机验证，下游未推送。
+> 用户能感知的变化：预置下拉多了 gpt-6.3-astra / MiniMax-M4；用生图的 story_loom / prism / onestop 给 Kolors 多张参考图不再 400。⏳ 未实机验证。七家当天已推主仓（Gitee + bkywksj GitHub；story_loom 另推 GitCode，CI 轮换号的 githubN 远程没推）。
 > 提醒：本机 E 盘 2026-12-12 曾被编译缓存写满（并行跑多家 `cargo test` 时），下游测试建议串行跑。
 > prism 已在 tauri dev 里验证「获取」（文本 / 图片），测试连接、导入导出、生图还没实测。
 >
