@@ -4,8 +4,8 @@
   "docsLocation": "sibling",
   "docsPath": "../ai-profile-docs",
   "themeColor": "#4f46e5",
-  "lastSyncCommit": "6d7d1c7",
-  "lastSyncTime": "2026-11-27T13:40:00Z",
+  "lastSyncCommit": "a25880a",
+  "lastSyncTime": "2026-12-12T12:00:00Z",
   "coveredSections": [
     "guide",
     "api",
@@ -403,6 +403,31 @@
         "docs/downstream.md"
       ],
       "note": "0.1.9 已发布（tag v0.1.9 → 6d7d1c7）：新增 sampling 模块（Kimi K 系锁死 temperature）+ 逐家核对模型清单换掉 9 条已下线默认模型；sync-spec 新建 v0.1.9 存档；文档站提交 aa498cf 已推三个远程（Gitee 触发上线）"
+    },
+    {
+      "commit": "a25880a",
+      "time": "2026-12-12T12:00:00Z",
+      "type": "incremental",
+      "affectedDocs": [
+        "api/media.md（是否带声小节、supports_multi_ref）",
+        "reference/changelog.md（0.2.0 + 0.2.1）",
+        "reference/spec.md",
+        "reference/versioning.md",
+        "guide/installation.md / quick-start.md / tauri-integration.md（依赖写法 0.1 → 0.2）",
+        "public/spec/**（含 v0.2.1 存档）",
+        "public/ai/ai-profile-integration.md",
+        "context7.json",
+        "首页 / 产品矩阵 / 技术服务页 / llms-facts 的版本号"
+      ],
+      "sourceChanges": [
+        "crates/ai-profile/src/media/video.rs",
+        "crates/ai-profile/src/media/image.rs",
+        "crates/ai-profile/src/preset/chat.rs",
+        "Cargo.toml",
+        "spec/**",
+        "CHANGELOG.md"
+      ],
+      "note": "0.2.0 发版时漏了文档站同步，本次一并补上。0.2.1 已发布（tag v0.2.1 → a25880a）：Kolors 单图修复 + gpt-6.3-astra / MiniMax-M4；文档站提交 e73f556 / 9ad8f92 已推三个远程（Gitee 触发上线）"
     }
   ]
 }
