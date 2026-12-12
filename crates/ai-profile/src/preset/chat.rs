@@ -125,8 +125,11 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
         // 默认仍是 5.6-terra：GPT-6 系列 2026-09-22 起对 Codex 账号分批放量，
         // 没轮到的账号（及其背后的中转）选了会被拒
         // 2026-11-27：Codex 文档推荐清单已是 6.x（6.2 系列 11-17 发布、仍在放量），默认照旧不追新
+        // 2026-12-12：加 gpt-6.3-astra（12-11 发布，Codex CLI 0.177.3 内置目录 priority 1、
+        //   minimal_client_version 0.177.0；tauri-cc 87c6ae0c 同步核对），默认不动
         model: "gpt-5.6-terra",
         models: &[
+            ModelOption::plain("gpt-6.3-astra"),
             ModelOption::plain("gpt-6.2-sol"),
             ModelOption::plain("gpt-6.2-astra"),
             ModelOption::plain("gpt-6.1-sol"),
@@ -397,8 +400,11 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
         // 旧的 api.minimax.chat 留在 match_hosts 里，存量配置仍能认出是这一家
         base_url: Some("https://api.minimax.cn/v1"),
         // 官方价格页只剩 M3.1-Flash（¥1/¥4）与 M3（¥2.1/¥8.4），M1 / abab 系列已不在列
+        // 2026-12-12 加 MiniMax-M4（12-04 发布，id 区分大小写，见 platform.minimax.io 文本生成文档）；
+        //   国内站价格页还没核对到限额，先用 plain，默认不动
         model: "MiniMax-M3.1-Flash",
         models: &[
+            ModelOption::plain("MiniMax-M4"),
             ModelOption::with_context("MiniMax-M3.1-Flash", 1_000_000),
             ModelOption::with_context("MiniMax-M3", 1_000_000),
         ],
@@ -535,7 +541,9 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
         // 2026-11-27 加 6.1 Sol / Terra（$2/$10、$1/$5）与 6.2 Sol / Astra（11-17 发布）。
         // 🔴 默认不换 6.1-terra：官方写明 6.1-terra、6.2 系列、6-astra 调工具必须走 Responses API，
         //    下游多用 Chat Completions 带 tools，默认换过去会让工具调用直接失败；纯对话手选不受影响
+        // 2026-12-12 加 gpt-6.3-astra（12-11 发布，$8/$40 与 6.2 Astra 同价，官方定价页核对）
         models: &[
+            ModelOption::plain("gpt-6.3-astra"),
             ModelOption::plain("gpt-6.2-sol"),
             ModelOption::plain("gpt-6.2-astra"),
             ModelOption::plain("gpt-6.1-sol"),
