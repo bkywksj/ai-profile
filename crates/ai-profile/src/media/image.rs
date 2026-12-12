@@ -77,6 +77,14 @@ pub trait ImageProvider {
     async fn generate(&self, params: &ImageGenParams) -> Result<ImageResult, MediaError>;
 }
 
+/// 该模型的 `image` 参数收不收数组（多张参考图）。
+///
+/// Kolors（硅基流动）只收单个字符串，给数组报 HTTP 400 "image should be a string"（2026-12-10 实测）。
+/// 其余（Seedream 4.0 等）按数组发。按模型名判断，不按域名认品牌。
+pub fn supports_multi_ref(model: &str) -> bool {
+    !model.to_ascii_lowercase().contains("kolors")
+}
+
 /// OpenAI images 兼容供应商（硅基流动 `/v1/images/generations` 等）
 pub struct OpenAiImageProvider {
     client: super::http::MediaClient,
@@ -157,8 +165,15 @@ struct ImageItem {
 
 impl ImageProvider for OpenAiImageProvider {
     async fn generate(&self, params: &ImageGenParams) -> Result<ImageResult, MediaError> {
-        // 参考图：0 张→不带；1 张→字符串（Kolors 单图兼容）；≥2 张→数组（Seedream 多图融合）
-        let image = match params.images.as_slice() {
+        // 参考图：0 张→不带；1 张→字符串（Kolors 单图兼容）；≥2 张→数组（Seedream 多图融合）。
+        // 只收单图的模型（Kolors）给多张时只带第一张：数组会被拒（HTTP 400 "image should be a string"）。
+        // 调用方约定按重要性排序（如 StoryLoom 角色参考图在前、场景图在后），丢掉的是次要的。
+        let refs: &[String] = if supports_multi_ref(&self.config.model) {
+            &params.images
+        } else {
+            &params.images[..params.images.len().min(1)]
+        };
+        let image = match refs {
             [] => None,
             [one] => Some(serde_json::Value::String(one.clone())),
             many => Some(serde_json::Value::Array(

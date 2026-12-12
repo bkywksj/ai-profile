@@ -146,6 +146,39 @@ async fn openai_image_body_uses_siliconflow_fields_only() {
     p.generate(&image_params()).await.expect("出图成功");
 }
 
+/// 参考图形态：Kolors 只收单个字符串（给数组报 400 "image should be a string"），多张只带第一张；
+/// 其余模型多张按数组发（Seedream 多图融合）。
+#[tokio::test]
+async fn openai_image_refs_single_for_kolors_array_for_others() {
+    for (model, expected) in [
+        ("Kwai-Kolors/Kolors", json!("data:a")),
+        ("img-model", json!(["data:a", "data:b"])),
+    ] {
+        let s = MockServer::start().await;
+        Mock::given(method("POST"))
+            .and(path("/v1/images/generations"))
+            .and(body_partial_json(json!({ "image": expected })))
+            .respond_with(
+                ResponseTemplate::new(200)
+                    .set_body_json(json!({"data": [{"b64_json": b64(&fake_png())}]})),
+            )
+            .expect(1)
+            .mount(&s)
+            .await;
+
+        let mut cfg = image_cfg(format!("{}/v1", s.uri()));
+        cfg.model = model.into();
+        let params = ImageGenParams {
+            images: vec!["data:a".into(), "data:b".into()],
+            ..image_params()
+        };
+        OpenAiImageProvider::with_http(cfg, &http())
+            .generate(&params)
+            .await
+            .unwrap_or_else(|e| panic!("{model} 出图失败：{e:?}"));
+    }
+}
+
 /// 硅基流动风格：`images[].url` → 即时下载；下载第一次 5xx 要自动重试一次（图已计费，不能判整单失败）。
 #[tokio::test]
 async fn openai_image_url_is_downloaded_with_one_retry() {
