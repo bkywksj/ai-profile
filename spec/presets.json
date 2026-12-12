@@ -1,5 +1,5 @@
 {
-  "crateVersion": "0.2.0",
+  "crateVersion": "0.2.1",
   "description": "全部服务商预置（对话 / 生图 / 视频 / 配音）与按厂商聚合的目录。字段含义见 https://ai-profile.ruoyi.plus/api/preset",
   "generatedBy": "cargo xtask gen-spec（期望值由 Rust 参考实现算出，请勿手改）",
   "presets": [
@@ -184,6 +184,12 @@
       "matchHosts": [],
       "model": "gpt-5.6-terra",
       "models": [
+        {
+          "contextWindow": null,
+          "label": "gpt-6.3-astra",
+          "maxOutput": null,
+          "value": "gpt-6.3-astra"
+        },
         {
           "contextWindow": null,
           "label": "gpt-6.2-sol",
@@ -631,6 +637,12 @@
       "model": "MiniMax-M3.1-Flash",
       "models": [
         {
+          "contextWindow": null,
+          "label": "MiniMax-M4",
+          "maxOutput": null,
+          "value": "MiniMax-M4"
+        },
+        {
           "contextWindow": 1000000,
           "label": "MiniMax-M3.1-Flash",
           "maxOutput": null,
@@ -821,6 +833,12 @@
       ],
       "model": "gpt-5.6-terra",
       "models": [
+        {
+          "contextWindow": null,
+          "label": "gpt-6.3-astra",
+          "maxOutput": null,
+          "value": "gpt-6.3-astra"
+        },
         {
           "contextWindow": null,
           "label": "gpt-6.2-sol",

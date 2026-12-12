@@ -3,6 +3,23 @@
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)，版本位的判定规则见
 [`docs/versioning.md`](docs/versioning.md)。
 
+## [0.2.1] - 2026-12-12
+
+**升级只需把 `Cargo.toml` 里的 `ai-profile` 改成 `"0.2.1"` 再 `cargo update -p ai-profile`，不用改代码。** 一处生图修复 + 预置数据更新。
+
+### 修复
+- **Kolors 给多张参考图不再 400**：硅基流动的 Kolors 只收单个字符串，`ImageGenParams::images` 有两张以上时
+  原先按数组发，被拒「image should be a string」（2026-12-10 story_loom 实测）。现在只收单图的模型只带第一张
+  （调用方约定按重要性排序），其余模型照旧按数组发。新增 `media::image::supports_multi_ref(model)` 供下游判断
+  （按模型名，不按域名认品牌）。
+
+### 变更（预置数据）
+- **OpenAI 官方档、Codex 档加入 `gpt-6.3-astra`**：OpenAI 2026-12-11 发布的新旗舰，$8/$40 与 6.2 Astra 同价（官方定价页核对）；
+  Codex CLI 0.177.3 内置模型目录里排第一（`minimal_client_version` 0.177.0）。两档的**默认模型不动**：
+  它是最贵的一档，且 Codex 账号仍在放量，默认换过去会替用户做花钱决定、没轮到的账号一选就被拒。
+- **MiniMax 档加入 `MiniMax-M4`**（2026-12-04 发布，id 区分大小写，见 platform.minimax.io 文本生成文档）。
+  国内站价格页尚未核对到限额，先不给静态窗口；默认仍是 `MiniMax-M3.1-Flash`。
+
 ## [0.2.0] - 2026-12-08
 
 **升级要把 `Cargo.toml` 里的 `ai-profile` 改成 `"0.2.0"`**（0.x 阶段 Cargo 不会从 0.1 自动升到 0.2），**代码不用改**：
