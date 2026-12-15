@@ -4,8 +4,8 @@
   "docsLocation": "sibling",
   "docsPath": "../ai-profile-docs",
   "themeColor": "#4f46e5",
-  "lastSyncCommit": "a25880a",
-  "lastSyncTime": "2026-12-12T12:00:00Z",
+  "lastSyncCommit": "d305a62",
+  "lastSyncTime": "2026-12-15T15:45:00Z",
   "coveredSections": [
     "guide",
     "api",
@@ -428,6 +428,26 @@
         "CHANGELOG.md"
       ],
       "note": "0.2.0 发版时漏了文档站同步，本次一并补上。0.2.1 已发布（tag v0.2.1 → a25880a）：Kolors 单图修复 + gpt-6.3-astra / MiniMax-M4；文档站提交 e73f556 / 9ad8f92 已推三个远程（Gitee 触发上线）"
+    },
+    {
+      "commit": "d305a62",
+      "time": "2026-12-15T15:45:00Z",
+      "type": "incremental",
+      "affectedDocs": [
+        "reference/changelog.md（0.2.2）",
+        "reference/providers.md",
+        "reference/spec.md",
+        "reference/versioning.md",
+        "public/spec/**（含 v0.2.2 存档）",
+        "首页 / 产品矩阵 / 技术服务页 / llms-facts / 页头下拉的版本号"
+      ],
+      "sourceChanges": [
+        "crates/ai-profile/src/preset/chat.rs",
+        "Cargo.toml",
+        "spec/**",
+        "CHANGELOG.md"
+      ],
+      "note": "0.2.2 已发布（tag v0.2.2 → d305a62）：Codex 档默认换 gpt-6.3-astra、去掉 gpt-5.6-sol/terra，OpenRouter 补 6 条；文档站提交 0611822 已推三个远程（Gitee 触发上线）"
     }
   ]
 }
