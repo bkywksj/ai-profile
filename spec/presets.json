@@ -182,7 +182,7 @@
       "label": "Codex 客户端（自定义接口地址）",
       "labelKey": "providerTemplate.codex.label",
       "matchHosts": [],
-      "model": "gpt-5.6-terra",
+      "model": "gpt-6.3-astra",
       "models": [
         {
           "contextWindow": null,
@@ -231,18 +231,6 @@
           "label": "gpt-6-luna",
           "maxOutput": null,
           "value": "gpt-6-luna"
-        },
-        {
-          "contextWindow": null,
-          "label": "gpt-5.6-terra",
-          "maxOutput": null,
-          "value": "gpt-5.6-terra"
-        },
-        {
-          "contextWindow": null,
-          "label": "gpt-5.6-sol",
-          "maxOutput": null,
-          "value": "gpt-5.6-sol"
         },
         {
           "contextWindow": null,
@@ -956,6 +944,18 @@
         },
         {
           "contextWindow": null,
+          "label": "openai/gpt-6.3-astra",
+          "maxOutput": null,
+          "value": "openai/gpt-6.3-astra"
+        },
+        {
+          "contextWindow": null,
+          "label": "openai/gpt-6.2-astra",
+          "maxOutput": null,
+          "value": "openai/gpt-6.2-astra"
+        },
+        {
+          "contextWindow": null,
           "label": "openai/gpt-6.2-sol",
           "maxOutput": null,
           "value": "openai/gpt-6.2-sol"
@@ -1001,6 +1001,30 @@
           "label": "moonshotai/kimi-k3.1-pro",
           "maxOutput": null,
           "value": "moonshotai/kimi-k3.1-pro"
+        },
+        {
+          "contextWindow": null,
+          "label": "minimax/minimax-m4",
+          "maxOutput": null,
+          "value": "minimax/minimax-m4"
+        },
+        {
+          "contextWindow": null,
+          "label": "deepseek/deepseek-v4.1-flash-1214",
+          "maxOutput": null,
+          "value": "deepseek/deepseek-v4.1-flash-1214"
+        },
+        {
+          "contextWindow": null,
+          "label": "google/gemini-4-neon",
+          "maxOutput": null,
+          "value": "google/gemini-4-neon"
+        },
+        {
+          "contextWindow": null,
+          "label": "google/gemini-4-carbon",
+          "maxOutput": null,
+          "value": "google/gemini-4-carbon"
         }
       ],
       "protocol": "openai_compatible",

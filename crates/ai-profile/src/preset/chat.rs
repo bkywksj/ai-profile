@@ -127,7 +127,11 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
         // 2026-11-27：Codex 文档推荐清单已是 6.x（6.2 系列 11-17 发布、仍在放量），默认照旧不追新
         // 2026-12-12：加 gpt-6.3-astra（12-11 发布，Codex CLI 0.177.3 内置目录 priority 1、
         //   minimal_client_version 0.177.0；tauri-cc 87c6ae0c 同步核对），默认不动
-        model: "gpt-5.6-terra",
+        // 2026-12-15：默认换成 gpt-6.3-astra（用户决定，与 Codex CLI 0.177.3 内置默认一致）。
+        //   Codex 12-02 起已从模型选择器撤下 gpt-5.6-sol / gpt-5.6-terra，12-23 起旧会话自动切到
+        //   gpt-6.2-sol / gpt-6.1-terra（Codex changelog），故两者移出候选；gpt-5.6-luna 未在撤下之列，保留。
+        //   ⚠️ 中转站若还没上 6.3，建档后会报 model not found —— 下拉里 6.2 / 6.1 随时可选
+        model: "gpt-6.3-astra",
         models: &[
             ModelOption::plain("gpt-6.3-astra"),
             ModelOption::plain("gpt-6.2-sol"),
@@ -137,8 +141,6 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
             ModelOption::plain("gpt-6-sol"),
             ModelOption::plain("gpt-6-astra"),
             ModelOption::plain("gpt-6-luna"),
-            ModelOption::plain("gpt-5.6-terra"),
-            ModelOption::plain("gpt-5.6-sol"),
             ModelOption::plain("gpt-5.6-luna"),
         ],
         protocol: Protocol::OpenAiCompatible,
@@ -164,6 +166,8 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
         base_url: Some("https://api.deepseek.com/v1"),
         // 🔴 老别名 deepseek-chat / deepseek-reasoner 官方已于 2026-07-24 下线
         //    （V4 发布时公告的三个月过渡期到期）—— 它们曾留在预置里，表现为「点开即报错」。
+        // 2026-12-15 按官方模型与价格页核对：deepseek-flash 12-14 起指向 DeepSeek-V4.1-Flash-1214，
+        //    id 与 1M / 384K 限额不变；旧名 deepseek-v4-flash 已下线（请求仍转到 1214），不进清单。
         model: "deepseek-flash",
         models: &[
             // 静态兜底限额：DeepSeek 的 /models 其实会报 context_window /
@@ -586,6 +590,10 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
             // 以下 2026-11-27 按 OpenRouter 实时模型接口 /api/v1/models 核对
             ModelOption::plain("anthropic/claude-fable-5.2"),
             ModelOption::plain("anthropic/claude-haiku-5.5"),
+            // 2026-12-15 按 /api/v1/models 补：6.3 Astra、6.2 Astra、MiniMax M4、DeepSeek V4.1 Flash 1214、
+            // Gemini 4 Neon / Carbon。同列的 gpt-6.2-*-pro 不在 OpenAI 官方 changelog 里，暂不收
+            ModelOption::plain("openai/gpt-6.3-astra"),
+            ModelOption::plain("openai/gpt-6.2-astra"),
             ModelOption::plain("openai/gpt-6.2-sol"),
             ModelOption::plain("openai/gpt-6.1-sol"),
             ModelOption::plain("openai/gpt-6.1-terra"),
@@ -594,6 +602,10 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
             ModelOption::plain("openai/gpt-6-luna"),
             ModelOption::plain("moonshotai/kimi-k3"),
             ModelOption::plain("moonshotai/kimi-k3.1-pro"),
+            ModelOption::plain("minimax/minimax-m4"),
+            ModelOption::plain("deepseek/deepseek-v4.1-flash-1214"),
+            ModelOption::plain("google/gemini-4-neon"),
+            ModelOption::plain("google/gemini-4-carbon"),
         ],
         protocol: Protocol::OpenAiCompatible,
         match_hosts: &["openrouter.ai"],

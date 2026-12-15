@@ -3,6 +3,18 @@
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)，版本位的判定规则见
 [`docs/versioning.md`](docs/versioning.md)。
 
+## [未发布]
+
+### 变更（预置数据）
+- **Codex 档默认模型换成 `gpt-6.3-astra`，并移除 `gpt-5.6-sol` / `gpt-5.6-terra`**：Codex 2026-12-02 起已把 GPT-5.6 Sol / Terra
+  从模型选择器撤下，12-23 起旧会话会被自动切到 6.2 Sol / 6.1 Terra（Codex changelog），旧默认 `gpt-5.6-terra` 很快不可用。
+  新默认与 Codex CLI 0.177.3 内置默认一致（维护者决定，不按「够用档」原则选 6.1 Terra）；中转站若还没上 6.3，
+  建档后会报 model not found，下拉里 6.2 / 6.1 可选。`gpt-5.6-luna` 不在撤下之列，保留。OpenAI 官方档不动（官方 API 弃用页未列 5.6 系列）。
+- **OpenRouter 档补 6 条**：`openai/gpt-6.3-astra`、`openai/gpt-6.2-astra`、`minimax/minimax-m4`、
+  `deepseek/deepseek-v4.1-flash-1214`、`google/gemini-4-neon`、`google/gemini-4-carbon`（2026-12-15 按 OpenRouter `/api/v1/models` 核对）。
+  同列的 `gpt-6.2-*-pro` 不在 OpenAI 官方 changelog 里，暂不收。
+- DeepSeek 档只更新注释：`deepseek-flash` 12-14 起指向 V4.1-Flash-1214，id 与限额不变。
+
 ## [0.2.1] - 2026-12-12
 
 **升级只需把 `Cargo.toml` 里的 `ai-profile` 改成 `"0.2.1"` 再 `cargo update -p ai-profile`，不用改代码。** 一处生图修复 + 预置数据更新。
