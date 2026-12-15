@@ -3,7 +3,9 @@
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)，版本位的判定规则见
 [`docs/versioning.md`](docs/versioning.md)。
 
-## [未发布]
+## [0.2.2] - 2026-12-15
+
+**升级只需把 `Cargo.toml` 里的 `ai-profile` 改成 `"0.2.2"` 再 `cargo update -p ai-profile`，不用改代码。** 纯预置数据更新。
 
 ### 变更（预置数据）
 - **Codex 档默认模型换成 `gpt-6.3-astra`，并移除 `gpt-5.6-sol` / `gpt-5.6-terra`**：Codex 2026-12-02 起已把 GPT-5.6 Sol / Terra
