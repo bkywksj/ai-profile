@@ -656,6 +656,26 @@ fn ai_profile_json() -> Value {
             r#"{"kind":"ai.profile","v":1,"data":{"name":"x","baseURL":"https://a","apiKey":"k","model":"m","hints":{"toolId":"claude-code"}}}"#,
             "deepseek-flash",
         ),
+        (
+            "地址路径里有 anthropic 段：参与推断",
+            r#"{"kind":"ai.profile","v":1,"data":{"name":"x","provider":"deepseek","baseURL":"https://api.deepseek.com/anthropic","apiKey":"k","model":"deepseek-flash"}}"#,
+            "deepseek-flash",
+        ),
+        (
+            "地址末段是 messages：参与推断",
+            r#"{"kind":"ai.profile","v":1,"data":{"name":"x","baseURL":"https://a/v1/messages","apiKey":"k","model":"m"}}"#,
+            "deepseek-flash",
+        ),
+        (
+            "anthropic 只在主机名里：不算",
+            r#"{"kind":"ai.profile","v":1,"data":{"name":"x","baseURL":"https://anthropic-relay.example.com/v1","apiKey":"k","model":"m"}}"#,
+            "deepseek-flash",
+        ),
+        (
+            "末段是 completions：已写明 OpenAI 协议",
+            r#"{"kind":"ai.profile","v":1,"data":{"name":"x","baseURL":"https://a/anthropic/v1/chat/completions","apiKey":"k","model":"m"}}"#,
+            "deepseek-flash",
+        ),
     ] {
         cases.push(json!({
             "fn": "parse_profiles",
@@ -705,6 +725,8 @@ fn ai_profile_json() -> Value {
              各字段去两端空白；model 去空白后为空 → 用 defaultModel（去空白）并标 modelFallback: true。\
              协议推断（看原始 model，不看兜底值；「小写」均指 ASCII 小写）：provider 小写后含 anthropic 或 claude → anthropic；\
              否则 model 小写后以 claude- 开头 → anthropic；否则 toolId（hints.toolId 非空时用它，否则用顶层 toolId）小写后含 claude 或 anthropic → anthropic；\
+             否则看 baseURL 的路径（小写；去掉 scheme:// 与主机名，截到第一个 ? 或 #，按 / 分段、忽略空段）：末段是 messages → anthropic；\
+             末段不是 completions 且有一段恰好等于 anthropic → anthropic；\
              其余 → openai_compatible。rawProvider 为去空白的原始 provider。单条信封里的 authType 不起作用（跳过规则只对打包生效）。\
              打包：data 里取 profiles（或别名 api_profiles；两者同时出现 → invalid_json；缺失当空数组；不是数组 → invalid_json）。\
              逐条：不是对象的条目静默丢弃、不计数；是对象但字段类型不对 → **整个打包** invalid_json；\

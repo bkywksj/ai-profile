@@ -47,8 +47,9 @@ sigil 旧的 TS 解析器只认 `v == 1`，就是这个错（守卫 `accepts_old
 ## 推断规则（改前先读现状）
 
 `map_protocol`：provider 含 anthropic / claude → Anthropic；否则 model 以 `claude-` 开头 → Anthropic；
-否则 `hints.toolId` 提到 claude → Anthropic；其余一律 OpenAI 兼容。
-两条兜底都来自真实场景（中转卖家的 model 名、智码分享的 `provider: "custom"` + `toolId: "claude-code"`），不是防御性编程。
+否则 `hints.toolId` 提到 claude → Anthropic；
+否则地址**路径**有一段恰好是 `anthropic`、或末段是 `messages` → Anthropic（不看主机名；末段 `completions` 除外）；其余一律 OpenAI 兼容。
+三条兜底都来自真实场景（中转卖家的 model 名、智码分享的 `provider: "custom"` + `toolId: "claude-code"`、只有 `/anthropic` 地址的 DeepSeek 配置），不是防御性编程。
 
 ## 边界：crate 管什么，应用管什么
 

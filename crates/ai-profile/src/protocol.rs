@@ -207,14 +207,17 @@ struct Hints {
 /// - `anthropic` / `claude` / `claude_code` / `claude-code` → Anthropic 原生
 /// - `deepseek` / `openai` / `openrouter` / `google` / `custom` / … → OpenAI 兼容
 ///
-/// **两条兜底**（都来自真实场景，不是防御性编程）：
+/// **三条兜底**（都来自真实场景，不是防御性编程）：
 ///
 /// 1. provider 不明显但 `model` 以 `claude-` 开头 → Anthropic。
 ///    密钥限定 `/v1/messages` 的中转卖家，model 通常就是 `claude-opus` / `claude-sonnet`。
 /// 2. `hints.toolId` 提到 claude → Anthropic。
 ///    某些软件分享中转配置时是 `provider: "custom"` + 空 model + `toolId: "claude-code"`，
 ///    不看 toolId 会误判成 OpenAI 兼容而请求错端点。
-fn map_protocol(raw_provider: &str, model: &str, tool_id: &str) -> Protocol {
+/// 3. 地址指明了 Anthropic 入口（见 [`is_anthropic_url`]）→ Anthropic。
+///    `provider: "deepseek"` + `https://api.deepseek.com/anthropic` 且没带 toolId 时，
+///    按 OpenAI 兼容去请求必是 404。
+fn map_protocol(raw_provider: &str, model: &str, tool_id: &str, base_url: &str) -> Protocol {
     let p = raw_provider.trim().to_ascii_lowercase();
     if p.contains("anthropic") || p.contains("claude") {
         return Protocol::Anthropic;
@@ -226,7 +229,30 @@ fn map_protocol(raw_provider: &str, model: &str, tool_id: &str) -> Protocol {
     if t.contains("claude") || t.contains("anthropic") {
         return Protocol::Anthropic;
     }
+    if is_anthropic_url(base_url) {
+        return Protocol::Anthropic;
+    }
     Protocol::OpenAiCompatible
+}
+
+/// 地址的路径是否指明了 Anthropic 入口：有一段恰好是 `anthropic`，或末段是 `messages`。
+///
+/// 各家的 Anthropic 兼容入口都这么写（DeepSeek、Moonshot 的 `/anthropic`，智谱的 `/api/anthropic`，
+/// 百炼的 `/apps/anthropic`）。
+///
+/// 🔴 只看路径、按整段比：主机名里带 anthropic 的中转站（`anthropic-relay.example.com/v1`）
+/// 可能走 OpenAI 兼容，不能据此判。末段是 `completions` 的完整端点已经写明是 OpenAI 协议。
+fn is_anthropic_url(base_url: &str) -> bool {
+    let url = base_url.trim().to_ascii_lowercase();
+    let rest = url.split_once("://").map_or(url.as_str(), |(_, r)| r);
+    // 查询串不是路径；末尾 `#` 是旧契约的「别补版本段」标记
+    let rest = rest.split(['?', '#']).next().unwrap_or_default();
+    let segments: Vec<&str> = rest.split('/').skip(1).filter(|s| !s.is_empty()).collect();
+    match segments.last() {
+        Some(&"messages") => true,
+        Some(&"completions") | None => false,
+        _ => segments.contains(&"anthropic"),
+    }
 }
 
 /// 解析一段文本为 `ai.profile`。
@@ -339,7 +365,7 @@ fn build_profile(d: Data, default_model: &str) -> ParsedProfile {
         .map(|h| h.tool_id)
         .filter(|t| !t.trim().is_empty())
         .unwrap_or(d.tool_id);
-    let protocol = map_protocol(&d.provider, &d.model, &tool_id);
+    let protocol = map_protocol(&d.provider, &d.model, &tool_id, &d.base_url);
 
     let model_given = !d.model.trim().is_empty();
     let model = if model_given {
@@ -488,6 +514,42 @@ mod tests {
         assert_eq!(p.protocol, Protocol::Anthropic);
         assert!(p.model_fallback, "来源没给 model，应标记为兜底值");
         assert_eq!(p.model, "claude-opus-5");
+    }
+
+    /// 兜底 3：provider 是厂商名、没带 toolId，只有地址说明走 Anthropic。
+    #[test]
+    fn infers_anthropic_from_url_path() {
+        let protocol = |url: &str| {
+            let json = format!(
+                r#"{{"kind":"ai.profile","v":1,"data":{{"provider":"deepseek","baseURL":"{url}","model":"deepseek-flash"}}}}"#
+            );
+            parse_profile(&json, "m").unwrap().protocol
+        };
+        for url in [
+            "https://api.deepseek.com/anthropic",
+            "https://api.deepseek.com/Anthropic/",
+            "https://api.deepseek.com/anthropic/v1",
+            "https://api.deepseek.com/anthropic#",
+            "https://open.bigmodel.cn/api/anthropic",
+            "https://relay.example.com/v1/messages",
+        ] {
+            assert_eq!(protocol(url), Protocol::Anthropic, "{url}");
+        }
+        for url in [
+            "",
+            "https://api.deepseek.com/v1",
+            // 主机名里带 anthropic 不算
+            "https://anthropic-relay.example.com/v1",
+            "https://anthropic/v1",
+            // 按整段比，不按字符串包含
+            "https://relay.example.com/not-anthropic/v1",
+            "https://relay.example.com/mymessages",
+            "https://relay.example.com/v1?via=/anthropic",
+            // 完整端点已写明 OpenAI 协议
+            "https://relay.example.com/anthropic/v1/chat/completions",
+        ] {
+            assert_eq!(protocol(url), Protocol::OpenAiCompatible, "{url}");
+        }
     }
 
     #[test]

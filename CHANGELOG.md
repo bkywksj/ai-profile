@@ -3,6 +3,16 @@
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)，版本位的判定规则见
 [`docs/versioning.md`](docs/versioning.md)。
 
+## [未发布]
+
+### 修复
+- **导入 `ai.profile` 时按地址认出 Anthropic 入口**：`provider: "deepseek"` + `https://api.deepseek.com/anthropic`、又没带
+  `hints.toolId` 的配置，原先判成 OpenAI 兼容，请求必是 404。现在 provider / model / toolId 都看不出来时再看地址路径：
+  有一段恰好是 `anthropic`，或末段是 `messages` → Anthropic。只看路径不看主机名；末段是 `completions` 的仍按 OpenAI 兼容。
+  - 谁受影响：所有用 `parse_profile` / `parse_profiles` 做粘贴导入的下游，不用改代码。已存的配置不变。
+  - 这类配置若又没写 `model`，下游按协议兜底的默认模型会从 OpenAI 兼容那档变成 Anthropic 那档（`model_fallback` 照旧为真，提示用户确认）。
+    只支持 OpenAI 兼容的场景（如生图）会把它当作不支持的协议处理，而不是导入一条用不了的配置。
+
 ## [0.2.2] - 2026-12-15
 
 **升级只需把 `Cargo.toml` 里的 `ai-profile` 改成 `"0.2.2"` 再 `cargo update -p ai-profile`，不用改代码。** 纯预置数据更新。
