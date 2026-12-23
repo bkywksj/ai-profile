@@ -5,6 +5,10 @@
 
 ## [未发布]
 
+## [0.2.3] - 2026-12-23
+
+**升级只需把 `Cargo.toml` 里的 `ai-profile` 改成 `"0.2.3"` 再 `cargo update -p ai-profile`，不用改代码。** 一处导入修复 + 预置数据更新。
+
 ### 修复
 - **导入 `ai.profile` 时按地址认出 Anthropic 入口**：`provider: "deepseek"` + `https://api.deepseek.com/anthropic`、又没带
   `hints.toolId` 的配置，原先判成 OpenAI 兼容，请求必是 404。现在 provider / model / toolId 都看不出来时再看地址路径：
@@ -12,6 +16,16 @@
   - 谁受影响：所有用 `parse_profile` / `parse_profiles` 做粘贴导入的下游，不用改代码。已存的配置不变。
   - 这类配置若又没写 `model`，下游按协议兜底的默认模型会从 OpenAI 兼容那档变成 Anthropic 那档（`model_fallback` 照旧为真，提示用户确认）。
     只支持 OpenAI 兼容的场景（如生图）会把它当作不支持的协议处理，而不是导入一条用不了的配置。
+
+### 变更（预置数据，均于 2026-12-23 按各家官方文档核对）
+- **Anthropic：加入 `claude-opus-5-6`、`claude-sonnet-5-6`，官方档默认换成 Opus 5.6**：与 Opus 5.5 同价（$4/$20），官方建议多数场景从它开始。
+  Claude Code 中转档的默认不动（中转上新滞后）。注意 5.6 要求组织开启 30 天数据保留，签了零保留且不在豁免内的组织请选 5.5。
+- **通义千问默认换成 `qwen3.7-plus`，移除 `qwen-plus` / `qwen-max`**：两者已进百炼下线计划，2027-03-01 停服。
+  已存的配置不会被改，仍在用这两个模型的请在停服前自行切换。
+- **通义万相移除 `wan2.2-t2i-plus`、`wanx2.1-t2i-turbo` / `-plus`、`wan2.5-t2i-preview`**：同一份下线计划；默认的 `wan2.2-t2i-flash` 不受影响。
+- 新增候选（默认都不动）：智谱 `glm-5.4`、火山方舟 `doubao-seed-2-2-turbo-261215`、阶跃 `step-5`、千帆 `glm-5.4`、
+  Gemini `gemini-helium` / `gemini-4-neon` / `gemini-4-carbon`，OpenRouter 补 Opus 5.6、Sonnet 5.6、GLM-5.4、Gemini Helium。
+- 补上官方写明的限额：GLM-5.4 / 5.3 / 5.3-Flash 为 1M / 128K，MiniMax-M4 窗口 1M。
 
 ## [0.2.2] - 2026-12-15
 
