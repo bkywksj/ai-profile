@@ -21,6 +21,12 @@
 
 > ⏳ sigil / knowledge_base / onestop / story_loom / reeve 的界面改动都**尚未实机验证**；代码测试全绿。
 >
+> 2026-12-23：**`0.2.3` 已发布到 crates.io**（tag `v0.2.3` 指向 `951e802`，CI 全绿，docs.rs 已构建；文档站 `25d46e4` 已推三个远程）。首次经 Sigil `crates_publish` 发布。
+> 内容：导入 ai.profile 时按地址认出 Anthropic 入口；Anthropic 官方档默认换 `claude-opus-5-6`、通义默认换 `qwen3.7-plus`（`qwen-plus` / `qwen-max` 2027-03-01 停服），另补一批新模型。
+> ⏳ **八家下游都还停在 `0.2.2`，未升级**。升级时顺带搜应用侧写死的 `qwen-plus`（sigil 的 `services/vault/llm.rs` 里有一处）。
+> Sigil 按仓库内 `target/package/` 找闸门产物，本机设了 `CARGO_TARGET_DIR` 时要用 `env -u CARGO_TARGET_DIR cargo package -p ai-profile` 打包，否则预检报「还没有闸门产物」。
+> ⚠️ 待修：硅基流动 2026-12-18 起生图接口停用 `image` 参数、改用 `images: [{url}]`，本库的参考图仍按 `image` 发，未实测影响。
+>
 > 2026-12-15：**`0.2.2` 已发布到 crates.io**（tag `v0.2.2` 指向 `d305a62`，CI 全绿；文档站 `0611822` 已推三个远程）。纯预置数据：Codex 档默认换 `gpt-6.3-astra`、去掉 `gpt-5.6-sol` / `gpt-5.6-terra`，OpenRouter 补 6 条。
 > Sigil 尚无 `crates_publish` 能力，经用户当次授权直接 `cargo publish`（钩子未改）。
 > **七家当天全部升到 `0.2.2`**（均为本地提交，只动 `Cargo.toml` + `Cargo.lock`，锁文件只变 ai-profile 两行，零代码改动；knowledge_base / onestop / reeve 的 `cargo update` 又顺带改了 toml / libloading / windows-sys，已取回原文件手改）：

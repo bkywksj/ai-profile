@@ -4,8 +4,8 @@
   "docsLocation": "sibling",
   "docsPath": "../ai-profile-docs",
   "themeColor": "#4f46e5",
-  "lastSyncCommit": "d305a62",
-  "lastSyncTime": "2026-12-15T15:45:00Z",
+  "lastSyncCommit": "951e802",
+  "lastSyncTime": "2026-12-23T12:00:00Z",
   "coveredSections": [
     "guide",
     "api",
@@ -448,6 +448,29 @@
         "CHANGELOG.md"
       ],
       "note": "0.2.2 已发布（tag v0.2.2 → d305a62）：Codex 档默认换 gpt-6.3-astra、去掉 gpt-5.6-sol/terra，OpenRouter 补 6 条；文档站提交 0611822 已推三个远程（Gitee 触发上线）"
+    },
+    {
+      "commit": "951e802",
+      "time": "2026-12-23T12:00:00Z",
+      "type": "incremental",
+      "affectedDocs": [
+        "reference/changelog.md（0.2.3）",
+        "reference/providers.md",
+        "reference/spec.md",
+        "reference/versioning.md",
+        "api/protocol.md",
+        "public/spec/**（含 v0.2.3 存档）",
+        "首页 / 产品矩阵 / 技术服务页 / llms-facts / 页头下拉的版本号与用例数"
+      ],
+      "sourceChanges": [
+        "crates/ai-profile/src/protocol.rs",
+        "crates/ai-profile/src/preset/chat.rs",
+        "crates/ai-profile/src/preset/image.rs",
+        "Cargo.toml",
+        "spec/**",
+        "CHANGELOG.md"
+      ],
+      "note": "0.2.3 已发布（tag v0.2.3 → 951e802）：按地址识别 Anthropic 入口，预置更新；文档站提交 25d46e4 已推三个远程（Gitee 触发上线）"
     }
   ]
 }
