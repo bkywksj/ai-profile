@@ -64,11 +64,8 @@ pub(super) const IMAGE_PRESETS: &[ProviderPreset] = &[
         model: "wan2.2-t2i-flash",
         models: &[
             ModelOption::plain("wan2.2-t2i-flash"),
-            ModelOption::plain("wan2.2-t2i-plus"),
-            ModelOption::plain("wanx2.1-t2i-turbo"),
-            ModelOption::plain("wanx2.1-t2i-plus"),
-            // 同一个 text2image 异步接口（百炼 API 参考，2026-11-27 核对）；wan2.6 / 2.7 是另一套接口，不收
-            ModelOption::plain("wan2.5-t2i-preview"),
+            // 2026-12-23：wan2.2-t2i-plus、wanx2.1-t2i-*、wan2.5-t2i-preview 都在百炼下线计划里（2027-03-01 停服），已移出；
+            // flash 不在计划内。wan2.6 / 2.7 是另一套接口，不收
         ],
         protocol: Protocol::OpenAiCompatible,
         match_hosts: &["dashscope.aliyuncs.com"],

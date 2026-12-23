@@ -41,9 +41,14 @@ const NO_EXTRA: &[ExtraField] = &[];
 /// 2026-11-27 按官方模型总览页核对：加 Fable 5.2（2026-11-09 发布，$8/$40，不支持强制工具调用）与
 /// Haiku 5.5（1M 窗口，$0.10/$0.50 起）；Haiku 4.5 官方已标「legacy」（200K 窗口、旧版思考），换成 5.5。
 /// 静态限额照旧不填（理由同上）。
+///
+/// 2026-12-23 按官方模型总览页核对：加 Opus 5.6（$4/$20）与 Sonnet 5.6（$2/$10），均为 2026-12-21 起提供，
+/// 与各自的 5.5 同价。两款都始终思考，不收 `thinking.type = disabled`（Opus 5.5 起就是这样）。
 const CLAUDE_MODELS: &[ModelOption] = &[
+    ModelOption::plain("claude-opus-5-6"),
     ModelOption::plain("claude-opus-5-5"),
     ModelOption::plain("claude-opus-5"),
+    ModelOption::plain("claude-sonnet-5-6"),
     ModelOption::plain("claude-sonnet-5-5"),
     ModelOption::plain("claude-sonnet-5"),
     ModelOption::plain("claude-fable-5-2"),
@@ -73,7 +78,9 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
         base_url: None,
         // Opus 5.5 比 Opus 5 更强且更便宜（$4/$20 vs $5/$25 每百万 token），
         // 「够用档」原则下没有理由再默认旧的那个
-        model: "claude-opus-5-5",
+        // 2026-12-23：换成 Opus 5.6，与 5.5 同价，官方总览页建议多数场景从它开始。
+        //   ⚠️ 5.6 要求组织开 30 天数据保留，签了零保留（ZDR）又不在豁免内的组织会收到 400，这类用户手选 5.5
+        model: "claude-opus-5-6",
         models: CLAUDE_MODELS,
         protocol: Protocol::Anthropic,
         match_hosts: &["api.anthropic.com"],
@@ -83,6 +90,7 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
         is_local: false,
         verified_at: None,
         // Messages API 的 ThinkingConfigDisabled（官方文档，2026-10-08 核对）
+        // Opus 5.5 / 5.6、Sonnet 5.5 / 5.6、Fable 系列关不掉，传了会 400，调用方被拒时去掉重试（2026-12-23 核对）
         thinking_off: Some(THINKING_TYPE_DISABLED),
     },
     ProviderPreset {
@@ -203,8 +211,11 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
         models: &[
             // 智谱同样不在 /models 里报限额。只给查得到官方标称值的那几条；
             // 查不到的留空 —— 宁可让调用方提示用户手填，也不编一个数字。
-            ModelOption::plain("glm-5.3"),
-            ModelOption::plain("glm-5.3-flash"),
+            // 5.4 / 5.3 / 5.3-Flash 官方模型概览写明 1M 上下文 / 128K 输出（2026-12-23 核对）；
+            // 5.4 是新旗舰，默认不换（够用档）
+            ModelOption::with_limits("glm-5.4", 1_000_000, 128_000),
+            ModelOption::with_limits("glm-5.3", 1_000_000, 128_000),
+            ModelOption::with_limits("glm-5.3-flash", 1_000_000, 128_000),
             // GLM-5 官方标称约 200K 上下文（2026-09-22 核对）；输出上限未查到
             ModelOption::with_context("glm-5", 200_000),
             ModelOption::plain("glm-4.7"),
@@ -217,7 +228,7 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
         apply_url: Some("https://open.bigmodel.cn/usercenter/apikeys"),
         is_local: false,
         verified_at: None,
-        // GLM-5.3 / 5.3-FLASH 强制思考关不掉，调用方被拒时去掉重试（官方文档，2026-10-08 核对）
+        // GLM-5.4 / 5.3 / 5.3-FLASH 强制思考关不掉，调用方被拒时去掉重试（官方文档，2026-10-08 核对）
         thinking_off: Some(THINKING_TYPE_DISABLED),
     },
     ProviderPreset {
@@ -231,16 +242,15 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
         hint_key: Some("providerTemplate.qwen.hint"),
         hint: Some("默认北京地域；新加坡站把 dashscope 换成 dashscope-intl"),
         base_url: Some("https://dashscope.aliyuncs.com/compatible-mode/v1"),
-        model: "qwen-plus",
-        // qwen-plus / max 是滚动别名，现被官方标为「不再首推」但仍可用，默认暂不换。
+        // 2026-12-23：qwen-plus / qwen-max（连同 qwen-flash、qwen-plus-latest）已进百炼下线计划，2027-03-01 停服，
+        //   停服前就会停止新用户接入，故移出默认与候选。默认换成官方标「性能、速度与成本均衡」的 qwen3.7-plus。
+        model: "qwen3.7-plus",
         // ⚠️ 滚动别名也会下线：qwen-turbo 与 qwen3-max 已于 2026-10-10 下线（百炼下线公告，2026-11-27 核对），
         // 替代是 qwen3.8-flash / qwen3.7-plus / qwen4-max（百炼文本模型页）。
         models: &[
-            ModelOption::plain("qwen-plus"),
-            ModelOption::plain("qwen3.8-flash"),
             ModelOption::plain("qwen3.7-plus"),
+            ModelOption::plain("qwen3.8-flash"),
             ModelOption::plain("qwen4-max"),
-            ModelOption::plain("qwen-max"),
         ],
         protocol: Protocol::OpenAiCompatible,
         match_hosts: &["dashscope.aliyuncs.com"],
@@ -335,6 +345,8 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
         model: "doubao-seed-2-0-lite-260428",
         models: &[
             ModelOption::plain("doubao-seed-2-0-lite-260428"),
+            // 2.2 turbo 在方舟模型列表与发布公告里（2026-12-23 核对），默认仍用长期支持版
+            ModelOption::plain("doubao-seed-2-2-turbo-261215"),
             ModelOption::plain("doubao-seed-2-1-lite-260915"),
             ModelOption::plain("doubao-seed-2-1-pro-260915"),
             ModelOption::plain("doubao-seed-2-1-pro-260628"),
@@ -405,10 +417,10 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
         base_url: Some("https://api.minimax.cn/v1"),
         // 官方价格页只剩 M3.1-Flash（¥1/¥4）与 M3（¥2.1/¥8.4），M1 / abab 系列已不在列
         // 2026-12-12 加 MiniMax-M4（12-04 发布，id 区分大小写，见 platform.minimax.io 文本生成文档）；
-        //   国内站价格页还没核对到限额，先用 plain，默认不动
+        //   默认不动。1M 窗口见同一页（2026-12-23 核对，国内站价格页 ¥5/¥20）
         model: "MiniMax-M3.1-Flash",
         models: &[
-            ModelOption::plain("MiniMax-M4"),
+            ModelOption::with_context("MiniMax-M4", 1_000_000),
             ModelOption::with_context("MiniMax-M3.1-Flash", 1_000_000),
             ModelOption::with_context("MiniMax-M3", 1_000_000),
         ],
@@ -439,6 +451,8 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
             ModelOption::plain("deepseek-v4.1-flash"),
             ModelOption::plain("ernie-5.1"),
             ModelOption::plain("deepseek-v4-pro"),
+            // 千帆模型列表写明 1M / 128K（2026-12-23 核对）
+            ModelOption::with_limits("glm-5.4", 1_000_000, 128_000),
         ],
         protocol: Protocol::OpenAiCompatible,
         match_hosts: &["qianfan.baidubce.com"],
@@ -465,6 +479,8 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
         models: &[
             ModelOption::plain("step-3.5-flash"),
             ModelOption::with_context("step-3.7-flash", 256_000),
+            // 旗舰（¥7/¥20），1M / 64K 见官方规格页（2026-12-23 核对）；step-5-preview 已被它取代，不收
+            ModelOption::with_limits("step-5", 1_000_000, 64_000),
         ],
         protocol: Protocol::OpenAiCompatible,
         match_hosts: &["api.stepfun.com"],
@@ -587,6 +603,9 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
             // sonnet-5.5 已在 OpenRouter 公开模型表里核对（2026-10-01）
             ModelOption::plain("anthropic/claude-sonnet-5.5"),
             ModelOption::plain("anthropic/claude-opus-5.5"),
+            // 2026-12-23 按 /api/v1/models 补：Opus 5.6、Sonnet 5.6、GLM-5.4、Gemini Helium
+            ModelOption::plain("anthropic/claude-opus-5.6"),
+            ModelOption::plain("anthropic/claude-sonnet-5.6"),
             // 以下 2026-11-27 按 OpenRouter 实时模型接口 /api/v1/models 核对
             ModelOption::plain("anthropic/claude-fable-5.2"),
             ModelOption::plain("anthropic/claude-haiku-5.5"),
@@ -606,6 +625,8 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
             ModelOption::plain("deepseek/deepseek-v4.1-flash-1214"),
             ModelOption::plain("google/gemini-4-neon"),
             ModelOption::plain("google/gemini-4-carbon"),
+            ModelOption::plain("google/gemini-helium"),
+            ModelOption::plain("z-ai/glm-5.4"),
         ],
         protocol: Protocol::OpenAiCompatible,
         match_hosts: &["openrouter.ai"],
@@ -639,6 +660,10 @@ pub(super) const CHAT_PRESETS: &[ProviderPreset] = &[
             // Gemini 4 系列 2026-10~11 发布，hydrogen 是兼容层示例代码里用的那款（$1.50/$7.50，有免费档）。
             // 刚发布、状态页没写 stable，先只进候选
             ModelOption::plain("gemini-4-hydrogen"),
+            // helium 2026-12-18 正式可用；三款都是 1M 输入，未公布停用日期（官方模型页与弃用页，2026-12-23 核对）
+            ModelOption::with_context("gemini-helium", 1_000_000),
+            ModelOption::with_context("gemini-4-neon", 1_000_000),
+            ModelOption::with_context("gemini-4-carbon", 1_000_000),
         ],
         protocol: Protocol::OpenAiCompatible,
         match_hosts: &["generativelanguage.googleapis.com"],

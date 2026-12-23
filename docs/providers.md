@@ -53,12 +53,12 @@
 
 | 预置 key | 名称 | Base URL | 默认模型 | 协议 | 核实于 |
 |---|---|---|---|---|---|
-| `anthropic_official` | Anthropic 官方 | `—` | `claude-opus-5-5` | Anthropic | 未核实 |
+| `anthropic_official` | Anthropic 官方 | `—` | `claude-opus-5-6` | Anthropic | 未核实 |
 | `claude_code` | Claude Code 客户端（自定义接口地址） | `—` | `claude-opus-5` | Anthropic | 2026-09-22 |
 | `codex` | Codex 客户端（自定义接口地址） | `—` | `gpt-6.3-astra` | OpenAI 兼容 | 未核实 |
 | `deepseek` | DeepSeek | `https://api.deepseek.com/v1` | `deepseek-flash` | OpenAI 兼容 | 2026-09-17 |
 | `zhipu` | 智谱 GLM | `https://open.bigmodel.cn/api/paas/v4` | `glm-5.3` | OpenAI 兼容 | 未核实 |
-| `qwen` | 通义千问（阿里云百炼） | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `qwen-plus` | OpenAI 兼容 | 未核实 |
+| `qwen` | 通义千问（阿里云百炼） | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `qwen3.7-plus` | OpenAI 兼容 | 未核实 |
 | `moonshot` | 月之暗面 Kimi | `https://api.moonshot.cn/v1` | `kimi-k3` | OpenAI 兼容 | 2026-11-27 |
 | `siliconflow` | 硅基流动 SiliconFlow | `https://api.siliconflow.cn/v1` | `deepseek-ai/DeepSeek-V4.1-Flash` | OpenAI 兼容 | 2026-11-27 |
 | `volcengine_ark` | 火山方舟（豆包） | `https://ark.cn-beijing.volces.com/api/v3` | `doubao-seed-2-0-lite-260428` | OpenAI 兼容 | 未核实 |
