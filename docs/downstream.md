@@ -23,8 +23,8 @@
 >
 > 2026-12-23：**`0.2.3` 已发布到 crates.io**（tag `v0.2.3` 指向 `951e802`，CI 全绿，docs.rs 已构建；文档站 `25d46e4` 已推三个远程）。首次经 Sigil `crates_publish` 发布。
 > 内容：导入 ai.profile 时按地址认出 Anthropic 入口；Anthropic 官方档默认换 `claude-opus-5-6`、通义默认换 `qwen3.7-plus`（`qwen-plus` / `qwen-max` 2027-03-01 停服），另补一批新模型。
-> **八家当天全部升到 `0.2.3`**（均为本地提交，未推送；锁文件只变 ai-profile 两行）：
-> sigil `7566842`（2246 条）、knowledge_base `e949f85f`（1274 条）、onestop `f666417`（509 条）、story_loom `7229641`（测试目标编译通过，未实跑）、reeve `d4750e69`（桌面 2030 条 + 手机端 226 条；另有一条既有的技能文档镜像测试红，与升级无关）、prism `ad607b3`（265 条）、aibid `a0c6343`（1111 条，看图模型表同步加 Opus 5.6 / Sonnet 5.6）、mowen `9392862`（88 条）。
+> **八家当天全部升到 `0.2.3`**（已推送到各自的 Gitee 与 GitHub 主仓库；锁文件只变 ai-profile 两行）：
+> sigil `7566842`（2246 条）、knowledge_base `e949f85f`（1274 条）、onestop `f666417`（509 条）、story_loom `7229641`（测试目标编译通过，未实跑）、reeve `d4750e69`（桌面 2030 条 + 手机端 226 条；当时红的技能文档镜像测试已由 `1974d6a3` 修好）、prism `ad607b3`（265 条）、aibid `a0c6343`（1111 条，看图模型表同步加 Opus 5.6 / Sonnet 5.6）、mowen `9392862`（88 条）。
 > ⏳ 界面未实机验证。
 > Sigil 按仓库内 `target/package/` 找闸门产物，本机设了 `CARGO_TARGET_DIR` 时要用 `env -u CARGO_TARGET_DIR cargo package -p ai-profile` 打包，否则预检报「还没有闸门产物」。
 > ⚠️ 待修：硅基流动 2026-12-18 起生图接口停用 `image` 参数、改用 `images: [{url}]`，本库的参考图仍按 `image` 发，未实测影响。
